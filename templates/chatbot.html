@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}AI Historical Heritage Chatbot (RAG) — SMRITISETU{% endblock %}
+
+{% block content %}
+<section class="heritage-hero py-12">
+  <div class="heritage-hero-bg" style="background-image: url('{{ url_for('static', filename='images/museum_gallery_banner.png') }}'), url('{{ url_for('static', filename='images/museum_hero_hall.png') }}');"></div>
+  <div class="heritage-hero-overlay"></div>
+  <div class="max-w-7xl mx-auto px-4 relative z-10">
+    <div class="text-xs uppercase tracking-[0.22em] text-[#F2D67B] font-bold mb-1.5">Module 6 · Personal Museum Guide (Grounded RAG)</div>
+    <h1 class="text-3xl md:text-5xl font-bold text-[#FFFDF8]" data-i18n="chatbot_heading">AI Historical Heritage Assistant</h1>
+    <p class="font-editorial text-lg sm:text-xl text-[#F0E6D2] mt-2 max-w-3xl">
+      Converse with an intelligent museum docent in English, Telugu, or Hindi. Every response is retrieved live from verified MongoDB dossiers with exact source citations and zero fabricated history.
+    </p>
+  </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 py-9 grid grid-cols-1 lg:grid-cols-12 gap-7">
+  <!-- Main Personal Museum Guide Workspace -->
+  <div class="lg:col-span-8 museum-card overflow-hidden flex flex-col" data-heritage-chat data-object-id="{{ preselected_id }}">
+    <!-- Scope Selector Bar -->
+    <div class="p-4 sm:p-5 bg-[#0B162C] text-[#FFFDF8] border-b border-[#C9A227]/45 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#F2D67B]">Engine: {{ ai_mode }}</span>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <label for="chat-scope-select" class="text-xs text-[#F0E6D2] whitespace-nowrap">Focus Artifact:</label>
+        <select id="chat-scope-select" data-chat-scope class="bg-[#070F1F] text-[#F8E8B0] border border-[#C9A227]/55 rounded-lg px-2.5 py-1.5 text-xs flex-1 sm:w-72">
+          <option value="">Entire Museum Archive (All Objects &amp; Timeline)</option>
+          {% for o in objects %}
+            <option value="{{ o.object_id }}" {% if preselected_id == o.object_id %}selected{% endif %}>
+              {{ o.object_id }} — {{ o.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Quick Visitor Prompts -->
+    <div class="p-3.5 bg-[#F6F0E2] border-b border-[#E5D7BD] flex flex-wrap gap-1.5">
+      <button type="button" data-quick-question="What is this object?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">What is this object?</button>
+      <button type="button" data-quick-question="Which historical period does it belong to?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">Which historical period?</button>
+      <button type="button" data-quick-question="Who created it?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">Who created it?</button>
+      <button type="button" data-quick-question="What materials were used?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">What materials were used?</button>
+      <button type="button" data-quick-question="Why is this object historically important?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">Historical importance?</button>
+      <button type="button" data-quick-question="What is its cultural significance?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">Cultural significance?</button>
+      <button type="button" data-quick-question="What evidence supports its historical background?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">Supporting evidence?</button>
+      <button type="button" data-quick-question="What information about this object is still unknown?" class="px-3 py-1 rounded-full bg-white border border-[#D1BE9A] text-xs font-medium hover:border-[#C9A227] transition">What is still unknown?</button>
+    </div>
+
+    <!-- Chat Messages Thread -->
+    <div data-chat-messages class="chat-scroll flex-1 p-5 space-y-4 bg-[#FCF9F2] min-h-[400px]">
+      <div class="chat-msg-ai p-4 max-w-[92%] text-sm shadow-sm">
+        <div class="font-heritage font-bold text-[#0B162C] mb-1">Welcome to SMRITISETU's Personal Museum Guide</div>
+        <p class="text-stone-700 leading-relaxed">
+          Select a specific historical object above or ask across the entire digital exhibition. I follow a strict Retrieval-Augmented Generation (RAG) workflow: retrieving verified dossiers from MongoDB, separating confirmed facts from scholarly theories, citing primary sources, and honestly stating whenever historical details remain unknown.
+        </p>
+      </div>
+    </div>
+
+    <!-- Chat Input Bar -->
+    <form data-chat-form class="p-4 bg-white border-t border-[#E5D7BD] flex gap-2.5">
+      <input data-chat-input type="text" required class="museum-input" data-i18n-placeholder="chatbot_placeholder" placeholder="Ask a verified question about an artifact, period, materials, or missing history..." />
+      <button data-chat-submit type="submit" class="btn-gold shrink-0" data-i18n="chatbot_send">Ask Archive</button>
+    </form>
+  </div>
+
+  <!-- Museum Guide Transparency Sidebar -->
+  <aside class="lg:col-span-4 space-y-5">
+    <div class="parchment-panel p-6">
+      <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414] mb-3">How Grounded RAG Works</div>
+      <ol class="space-y-3 text-xs text-stone-700">
+        <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#0B162C] text-[#F2D67B] flex items-center justify-center font-bold shrink-0">1</span><span><strong>User Question:</strong> Scoped to a single QR artifact or the entire museum collection.</span></li>
+        <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#0B162C] text-[#F2D67B] flex items-center justify-center font-bold shrink-0">2</span><span><strong>Vector Retrieval:</strong> Searches live MongoDB <code>historical_objects</code>, <code>historical_documents</code>, and <code>historical_timeline</code> records.</span></li>
+        <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#0B162C] text-[#F2D67B] flex items-center justify-center font-bold shrink-0">3</span><span><strong>Context Synthesis:</strong> Generates an answer grounded solely in retrieved archive text, separating Facts vs. Theories vs. Unknowns.</span></li>
+        <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#0B162C] text-[#F2D67B] flex items-center justify-center font-bold shrink-0">4</span><span><strong>Transparent Citations:</strong> Links directly to the source Object IDs and evidence classification badges.</span></li>
+      </ol>
+    </div>
+
+    <div class="museum-plaque p-6">
+      <h3 class="text-base font-bold text-[#0B162C] mb-2">Multilingual Museum Guide</h3>
+      <p class="text-xs text-stone-600 leading-relaxed mb-3">
+        Switch the language selector in the top utility bar to <strong>English</strong>, <strong>తెలుగు (Telugu)</strong>, or <strong>हिन्दी (Hindi)</strong> — the personal guide adapts its language seamlessly.
+      </p>
+      <div class="text-xs font-bold uppercase tracking-wider text-[#9A7414] mb-1.5">Verify Zero-Hallucination Honesty</div>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        Ask about something absent from our collection (e.g., <em>"Tell me about Roman gladiator helmets"</em>) or ask <em>"What is still unknown about SMR-DEMO-007?"</em> to see transparent archival honesty in action.
+      </p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

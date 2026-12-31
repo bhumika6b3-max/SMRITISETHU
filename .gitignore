@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+instance/
+.pytest_cache/
+static/qr_codes/QR_*.png
+*.log

@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit {{ obj.object_id }}{% else %}Register Historical Object{% endif %} — SMRITISETU{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414]">Module 1 &amp; 5 · Curatorial Accession Form</div>
+      <h1 class="text-3xl font-bold text-[#0B162C]">
+        {% if mode == 'edit' %}Edit Historical Object ({{ obj.object_id }}){% else %}Add New Historical Object{% endif %}
+      </h1>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-outline-brown text-sm">&larr; Back to Dashboard</a>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="space-y-6">
+    <!-- Section 1: Core Identification -->
+    <div class="museum-card p-6 sm:p-7">
+      <h2 class="text-lg font-bold text-[#0B162C] border-b border-[#E5D7BD] pb-2 mb-4">1. Identification &amp; Chronology</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+          <label for="name" class="block text-xs font-bold text-[#3E2723] mb-1">Object Name *</label>
+          <input id="name" name="name" type="text" required class="museum-input" value="{{ obj.name if obj else '' }}" placeholder="e.g., Inscribed Bronze Temple Lamp" />
+        </div>
+        <div>
+          <label for="object_id" class="block text-xs font-bold text-[#3E2723] mb-1">Unique Object ID (leave blank to auto-generate)</label>
+          <input id="object_id" name="object_id" type="text" class="museum-input font-mono" value="{{ obj.object_id if obj else '' }}" {% if mode == 'edit' %}readonly{% endif %} placeholder="e.g., SMR-2026-0091" />
+        </div>
+        <div>
+          <label for="category" class="block text-xs font-bold text-[#3E2723] mb-1">Category</label>
+          <select id="category" name="category" class="museum-input">
+            {% for cat in categories_list %}
+              <option value="{{ cat }}" {% if obj and obj.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="period" class="block text-xs font-bold text-[#3E2723] mb-1">Historical Period</label>
+          <input id="period" name="period" type="text" class="museum-input" value="{{ obj.period if obj else '' }}" placeholder="e.g., Kakatiya-Era Hydraulic & Temple Period" />
+        </div>
+        <div>
+          <label for="estimated_date" class="block text-xs font-bold text-[#3E2723] mb-1">Estimated Creation Date / Range</label>
+          <input id="estimated_date" name="estimated_date" type="text" class="museum-input" value="{{ obj.estimated_date if obj else '' }}" placeholder="e.g., c. 1180–1240 CE (or Uncertain)" />
+        </div>
+        <div>
+          <label for="start_year" class="block text-xs font-bold text-[#3E2723] mb-1">Start Year (numeric; negative for BCE)</label>
+          <input id="start_year" name="start_year" type="number" class="museum-input" value="{{ obj.start_year if obj and obj.start_year is not none else '' }}" placeholder="e.g., -850 or 1180" />
+        </div>
+        <div>
+          <label for="end_year" class="block text-xs font-bold text-[#3E2723] mb-1">End Year (numeric; negative for BCE)</label>
+          <input id="end_year" name="end_year" type="number" class="museum-input" value="{{ obj.end_year if obj and obj.end_year is not none else '' }}" placeholder="e.g., -600 or 1240" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="date_certainty" class="block text-xs font-bold text-[#3E2723] mb-1">Dating Basis / Certainty Note</label>
+          <input id="date_certainty" name="date_certainty" type="text" class="museum-input" value="{{ obj.date_certainty if obj else '' }}" placeholder="e.g., Verified via epigraphic regnal era / Pending radiocarbon assay" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Origin, Materials & Exhibition Status -->
+    <div class="museum-card p-6 sm:p-7">
+      <h2 class="text-lg font-bold text-[#0B162C] border-b border-[#E5D7BD] pb-2 mb-4">2. Provenance, Materials &amp; Preservation Status</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="origin" class="block text-xs font-bold text-[#3E2723] mb-1">Geographical Origin</label>
+          <input id="origin" name="origin" type="text" class="museum-input" value="{{ obj.origin if obj else '' }}" placeholder="Region or Unknown" />
+        </div>
+        <div>
+          <label for="discovery_location" class="block text-xs font-bold text-[#3E2723] mb-1">Discovery Location</label>
+          <input id="discovery_location" name="discovery_location" type="text" class="museum-input" value="{{ obj.discovery_location if obj else '' }}" placeholder="Excavation site or archive provenance" />
+        </div>
+        <div>
+          <label for="creator" class="block text-xs font-bold text-[#3E2723] mb-1">Creator / Workshop Attribution</label>
+          <input id="creator" name="creator" type="text" class="museum-input" value="{{ obj.creator if obj else '' }}" placeholder="Leave 'Unknown' if unverified" />
+        </div>
+        <div>
+          <label for="materials" class="block text-xs font-bold text-[#3E2723] mb-1">Materials Used (comma-separated)</label>
+          <input id="materials" name="materials" type="text" class="museum-input" value="{{ obj.materials|join(', ') if obj and obj.materials is iterable and obj.materials is not string else (obj.materials if obj else '') }}" placeholder="e.g., High-Tin Bronze, Gold Wash" />
+        </div>
+        <div>
+          <label for="dimensions" class="block text-xs font-bold text-[#3E2723] mb-1">Physical Dimensions</label>
+          <input id="dimensions" name="dimensions" type="text" class="museum-input" value="{{ obj.dimensions if obj else '' }}" placeholder="e.g., Height: 42 cm, Diameter: 28 cm" />
+        </div>
+        <div>
+          <label for="gallery_location" class="block text-xs font-bold text-[#3E2723] mb-1">Physical Gallery or Reserve Vault Location</label>
+          <input id="gallery_location" name="gallery_location" type="text" class="museum-input" value="{{ obj.gallery_location if obj else '' }}" placeholder="e.g., Reserve Vault B-14 (Digitally Accessible)" />
+        </div>
+        <div>
+          <label for="exhibition_status" class="block text-xs font-bold text-[#3E2723] mb-1">Exhibition Status</label>
+          <select id="exhibition_status" name="exhibition_status" class="museum-input">
+            {% for st in exhibition_statuses %}
+              <option value="{{ st }}" {% if obj and obj.exhibition_status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="preservation_condition" class="block text-xs font-bold text-[#3E2723] mb-1">Preservation Condition</label>
+          <select id="preservation_condition" name="preservation_condition" class="museum-input">
+            {% for cond in preservation_conditions %}
+              <option value="{{ cond }}" {% if obj and obj.preservation_condition == cond %}selected{% endif %}>{{ cond }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Historical Documentation & Evidence Classification -->
+    <div class="museum-card p-6 sm:p-7">
+      <h2 class="text-lg font-bold text-[#0B162C] border-b border-[#E5D7BD] pb-2 mb-4">3. Historical Documentation &amp; Evidence Classification</h2>
+      <div class="space-y-4">
+        <div>
+          <label for="evidence_classification" class="block text-xs font-bold text-[#3E2723] mb-1">Evidence Classification (Module 5) *</label>
+          <select id="evidence_classification" name="evidence_classification" class="museum-input">
+            {% for lvl in evidence_levels %}
+              <option value="{{ lvl.key }}" {% if obj and obj.evidence_classification == lvl.key %}selected{% endif %}>
+                {{ lvl.label }} — {{ lvl.description }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="historical_importance" class="block text-xs font-bold text-[#3E2723] mb-1">Historical Importance</label>
+            <textarea id="historical_importance" name="historical_importance" rows="3" class="museum-input">{{ obj.historical_importance if obj else '' }}</textarea>
+          </div>
+          <div>
+            <label for="cultural_significance" class="block text-xs font-bold text-[#3E2723] mb-1">Cultural Significance</label>
+            <textarea id="cultural_significance" name="cultural_significance" rows="3" class="museum-input">{{ obj.cultural_significance if obj else '' }}</textarea>
+          </div>
+        </div>
+        <div>
+          <label for="verified_facts" class="block text-xs font-bold text-[#3E2723] mb-1">Verified Historical Facts (one fact per line)</label>
+          <textarea id="verified_facts" name="verified_facts" rows="3" class="museum-input" placeholder="Enter only verifiable facts supported by evidence...">{% if obj and obj.verified_facts is iterable and obj.verified_facts is not string %}{{ obj.verified_facts|join('\n') }}{% elif obj %}{{ obj.verified_facts }}{% endif %}</textarea>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="archaeological_evidence" class="block text-xs font-bold text-[#3E2723] mb-1">Archaeological / Material Evidence</label>
+            <textarea id="archaeological_evidence" name="archaeological_evidence" rows="3" class="museum-input">{{ obj.archaeological_evidence if obj else '' }}</textarea>
+          </div>
+          <div>
+            <label for="researcher_observations" class="block text-xs font-bold text-[#3E2723] mb-1">Researcher Observations</label>
+            <textarea id="researcher_observations" name="researcher_observations" rows="3" class="museum-input">{{ obj.researcher_observations if obj else '' }}</textarea>
+          </div>
+          <div>
+            <label for="conflicting_interpretations" class="block text-xs font-bold text-[#3E2723] mb-1">Conflicting Historical Interpretations</label>
+            <textarea id="conflicting_interpretations" name="conflicting_interpretations" rows="3" class="museum-input" placeholder="Document competing scholarly hypotheses transparently...">{{ obj.conflicting_interpretations if obj else '' }}</textarea>
+          </div>
+          <div>
+            <label for="unknown_information" class="block text-xs font-bold text-[#3E2723] mb-1">Unknown or Missing Information</label>
+            <textarea id="unknown_information" name="unknown_information" rows="3" class="museum-input" placeholder="Explicitly state what is still unverified or missing...">{{ obj.unknown_information if obj else '' }}</textarea>
+          </div>
+        </div>
+        <div>
+          <label for="references_text" class="block text-xs font-bold text-[#3E2723] mb-1">Primary &amp; Secondary References (one per line: Title | Author | Year | Primary/Secondary | Citation)</label>
+          <textarea id="references_text" name="references_text" rows="3" class="museum-input font-mono text-xs" placeholder="Field Report Vol. 4 | Archaeological Survey | 2021 | Primary | pp. 12-30">{% if obj and obj.references %}{% for r in obj.references %}{{ r.title }} | {{ r.author }} | {{ r.year }} | {{ r.source_type }} | {{ r.citation }}{% if not loop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Archival Photographs & 3D Model Uploads (MongoDB GridFS) -->
+    <div class="museum-card p-6 sm:p-7">
+      <h2 class="text-lg font-bold text-[#0B162C] border-b border-[#E5D7BD] pb-2 mb-4">4. Photographs &amp; 3D Model Assets (Stored in MongoDB GridFS)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label for="images" class="block text-xs font-bold text-[#3E2723] mb-1">Upload Historical Photographs (PNG, JPG, WEBP)</label>
+          <input id="images" name="images" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.gif" class="museum-input text-xs" />
+          <p class="text-[11px] text-stone-500 mt-1">Original photographs are always displayed alongside or in place of unavailable 3D scans.</p>
+        </div>
+        <div>
+          <label for="model_3d" class="block text-xs font-bold text-[#3E2723] mb-1">Upload Verified 3D Scan (.GLB or .GLTF only)</label>
+          <input id="model_3d" name="model_3d" type="file" accept=".glb,.gltf" class="museum-input text-xs" />
+          <p class="text-[11px] text-stone-500 mt-1">Never upload AI-generated guesses as original historical artifacts.</p>
+          {% if mode == 'edit' and obj.model_3d_url %}
+            <label class="inline-flex items-center gap-2 text-xs text-red-800 mt-2">
+              <input type="checkbox" name="remove_model_3d" /> Remove existing 3D model
+            </label>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="model_3d_hotspots" class="block text-xs font-bold text-[#3E2723] mb-1">Interactive 3D Feature Labels / Hotspots (optional, one per line: Label | x y z | Detail)</label>
+        <textarea id="model_3d_hotspots" name="model_3d_hotspots" rows="2" class="museum-input font-mono text-xs" placeholder="Inscribed Rim | 0.2 0.6 0.1 | Early Brahmi perimeter inscription">{% if obj and obj.model_3d_hotspots %}{% for h in obj.model_3d_hotspots %}{{ h.label }} | {{ h.position }} | {{ h.detail }}{% if not loop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-[#E9DEC9]">
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-900">
+          <input type="checkbox" name="is_demonstration" {% if obj and obj.is_demonstration %}checked{% endif %} />
+          Label this entry as a Fictional Demonstration Record (transparently badged to visitors)
+        </label>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-3">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn-outline-brown">Cancel</a>
+      <button type="submit" class="btn-gold">
+        {% if mode == 'edit' %}Save Changes &amp; Refresh QR Code{% else %}Register Object &amp; Generate Unique QR Code{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

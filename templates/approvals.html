@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Research Approval &amp; Curator Verification — SMRITISETU{% endblock %}
+
+{% block content %}
+<section class="heritage-hero py-12">
+  <div class="heritage-hero-bg" style="background-image: url('{{ url_for('static', filename='images/museum_research_lab.png') }}'), url('{{ url_for('static', filename='images/museum_hero_hall.png') }}');"></div>
+  <div class="heritage-hero-overlay"></div>
+  <div class="max-w-7xl mx-auto px-4 relative z-10 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="text-xs uppercase tracking-[0.22em] text-[#F2D67B] font-bold mb-1.5">Module 7 &amp; 8 · Human-in-the-Loop Curatorial Governance</div>
+      <h1 class="text-3xl md:text-4xl font-bold text-[#FFFDF8]" data-i18n="approvals_heading">Curator Verification &amp; Research Approvals</h1>
+      <p class="font-editorial text-lg text-[#F0E6D2] mt-1.5 max-w-3xl">
+        Every AI-generated research proposal and newly submitted archival reference stays isolated here until an authorized museum curator verifies the citations and explicitly approves publication.
+      </p>
+    </div>
+    <a href="{{ url_for('research_dashboard_page') }}" class="btn-outline-gold text-sm">&larr; Back to Research AI</a>
+  </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 py-9 space-y-8">
+  <!-- Status Filter Tabs -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ url_for('research_approvals_page') }}" class="px-4 py-2 rounded-xl text-xs font-bold border transition {% if not status_filter %}bg-[#0B162C] text-[#F2D67B] border-[#C9A227]{% else %}bg-white text-[#0B162C] border-[#D1BE9A] hover:border-[#C9A227]{% endif %}">
+        All Submissions ({{ counts.pending + counts.approved + counts.rejected }})
+      </a>
+      <a href="{{ url_for('research_approvals_page', status='pending_review') }}" class="px-4 py-2 rounded-xl text-xs font-bold border transition {% if status_filter == 'pending_review' %}bg-[#9A7414] text-white border-[#9A7414]{% else %}bg-[#FDF2D1] text-[#7D5307] border-[#EBD07F]{% endif %}">
+        Pending Verification ({{ counts.pending }})
+      </a>
+      <a href="{{ url_for('research_approvals_page', status='approved') }}" class="px-4 py-2 rounded-xl text-xs font-bold border transition {% if status_filter == 'approved' %}bg-[#124C28] text-white border-[#124C28]{% else %}bg-[#E4F5EB] text-[#124C28] border-[#9ED7B4]{% endif %}">
+        Approved &amp; Published ({{ counts.approved }})
+      </a>
+      <a href="{{ url_for('research_approvals_page', status='rejected') }}" class="px-4 py-2 rounded-xl text-xs font-bold border transition {% if status_filter == 'rejected' %}bg-[#8C371D] text-white border-[#8C371D]{% else %}bg-[#FAECE6] text-[#8C371D] border-[#E6A892]{% endif %}">
+        Rejected ({{ counts.rejected }})
+      </a>
+    </div>
+    {% if not current_user %}
+      <a href="{{ url_for('login_page', next='/research/approvals') }}" class="btn-gold text-xs">Sign In as Curator to Approve/Reject</a>
+    {% endif %}
+  </div>
+
+  <!-- Review Queue Cards -->
+  <div class="space-y-5">
+    {% if findings %}
+      {% for f in findings %}
+        {% set ev_slug = f.proposed_evidence_level|lower|replace(' ', '-') %}
+        <article class="museum-card p-6 sm:p-7">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3.5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#F0E6D2] text-[#0B162C]">{{ f.finding_id }}</span>
+                {% if f.source_type == 'ai_agent_proposal' or f.ai_generated %}
+                  <span class="badge-ai-proposal">AI-Generated Proposal</span>
+                {% else %}
+                  <span class="badge-human-verified">Curator Submission</span>
+                {% endif %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold
+                  {% if f.status == 'approved' %}bg-[#E4F5EB] text-[#124C28] border border-[#9ED7B4]
+                  {% elif f.status == 'rejected' %}bg-[#FAECE6] text-[#8C371D] border border-[#E6A892]
+                  {% else %}bg-[#FDF2D1] text-[#7D5307] border border-[#EBD07F]{% endif %}">
+                  {{ f.status|replace('_', ' ')|title }}
+                </span>
+                <span class="px-2.5 py-0.5 rounded bg-stone-100 text-stone-700 text-[11px] font-semibold">
+                  Target: {{ f.target_type|upper }} {{ f.target_id }}
+                </span>
+                <span class="ev-badge ev-{{ ev_slug }}">Proposed Evidence: {{ f.proposed_evidence_level }}</span>
+              </div>
+              <h2 class="text-xl font-bold text-[#0B162C]">{{ f.title }}</h2>
+              <div class="text-xs text-stone-500 mt-0.5">
+                Submitted by <strong>{{ f.submitted_by }}</strong> · {{ f.created_at[:16].replace('T',' ') }} UTC
+              </div>
+            </div>
+            {% if f.target_type == 'object' %}
+              <a href="{{ url_for('object_details_page', object_id=f.target_id) }}" class="btn-outline-brown !py-1.5 !px-3 text-xs">View Object</a>
+            {% else %}
+              <a href="{{ url_for('timeline_page') }}" class="btn-outline-brown !py-1.5 !px-3 text-xs">View Timeline</a>
+            {% endif %}
+          </div>
+
+          <div class="museum-plaque p-4 text-sm text-stone-800 mb-4">
+            <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7414] mb-1">Proposed Update ({{ f.proposed_field|replace('_', ' ') }})</div>
+            <p class="leading-relaxed">{{ f.proposed_content }}</p>
+            {% if f.proposed_reference %}
+              <div class="mt-2.5 pt-2.5 border-t border-[#E5D7BD] text-xs text-stone-700">
+                <strong>Cited Reference:</strong> {{ f.proposed_reference }}
+              </div>
+            {% endif %}
+          </div>
+
+          {% if f.status == 'pending_review' %}
+            {% if current_user %}
+              <form method="POST" action="{{ url_for('api_review_finding', finding_id=f.finding_id) }}" class="flex flex-wrap items-center gap-3 pt-2">
+                <input name="curator_notes" type="text" class="museum-input text-xs flex-1 min-w-[220px]" placeholder="Curator verification notes (e.g., cross-checked with primary survey report)..." />
+                <button type="submit" name="decision" value="approved" class="px-4 py-2 rounded-xl bg-[#124C28] hover:bg-[#0D391E] text-white text-xs font-bold transition">
+                  ✓ Approve &amp; Publish to Archive
+                </button>
+                <button type="submit" name="decision" value="rejected" class="px-4 py-2 rounded-xl bg-[#8C371D] hover:bg-[#702A15] text-white text-xs font-bold transition">
+                  ✕ Reject Proposal
+                </button>
+              </form>
+            {% else %}
+              <p class="text-xs text-stone-500 italic">Curator authentication is required to approve or reject this proposal.</p>
+            {% endif %}
+          {% else %}
+            <div class="text-xs text-stone-600 pt-2.5 border-t border-[#E5D7BD]">
+              <strong>Reviewed by:</strong> {{ f.reviewed_by }} ({{ f.reviewed_at[:16].replace('T',' ') if f.reviewed_at else '' }} UTC)
+              {% if f.curator_notes %} · <strong>Curator Notes:</strong> {{ f.curator_notes }}{% endif %}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="museum-card p-10 text-center">
+        <h3 class="text-lg font-bold text-[#0B162C]">No Research Findings in This View</h3>
+        <p class="text-sm text-stone-600 mt-1">Run the AI Gap Analysis Agent or submit a verified research update below.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Submit New Research Finding Form -->
+  <div class="parchment-panel p-6 sm:p-8">
+    <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414] mb-1">Curator &amp; Researcher Submission</div>
+    <h2 class="text-2xl font-bold text-[#0B162C] mb-4">Submit New Verified Historical Finding</h2>
+
+    {% if current_user %}
+      <form method="POST" action="{{ url_for('api_submit_finding') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="rf-type" class="block text-xs font-bold text-[#0B162C] mb-1">Record Type</label>
+          <select id="rf-type" name="target_type" class="museum-input text-xs" onchange="toggleTargetSelect(this.value)">
+            <option value="object">Historical Object Dossier</option>
+            <option value="timeline">Historical Timeline Period / Gap</option>
+          </select>
+        </div>
+        <div>
+          <label for="rf-target-obj" class="block text-xs font-bold text-[#0B162C] mb-1">Target Record *</label>
+          <select id="rf-target-obj" name="target_id" class="museum-input text-xs">
+            {% for o in objects %}
+              <option value="{{ o.object_id }}">{{ o.object_id }} — {{ o.name }}</option>
+            {% endfor %}
+          </select>
+          <select id="rf-target-tl" class="hidden museum-input text-xs" disabled>
+            {% for t in timeline_entries %}
+              <option value="{{ t.timeline_id }}">{{ t.timeline_id }} — {{ t.period_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="rf-title" class="block text-xs font-bold text-[#0B162C] mb-1">Finding Title *</label>
+          <input id="rf-title" name="title" type="text" required class="museum-input text-xs" placeholder="e.g., XRF Assay Confirmation for Silver Ingot" />
+        </div>
+        <div>
+          <label for="rf-field" class="block text-xs font-bold text-[#0B162C] mb-1">Target Documentation Field</label>
+          <select id="rf-field" name="proposed_field" class="museum-input text-xs">
+            <option value="researcher_observations">Researcher Observations</option>
+            <option value="archaeological_evidence">Archaeological Evidence</option>
+            <option value="conflicting_interpretations">Conflicting Interpretations</option>
+            <option value="unknown_information">Unknown Information</option>
+            <option value="historical_importance">Historical Importance</option>
+          </select>
+        </div>
+        <div>
+          <label for="rf-ref" class="block text-xs font-bold text-[#0B162C] mb-1">Primary / Secondary Source Reference *</label>
+          <input id="rf-ref" name="proposed_reference" type="text" required class="museum-input text-xs" placeholder="Lab Report # or Peer-Reviewed Citation" />
+        </div>
+        <div>
+          <label for="rf-ev" class="block text-xs font-bold text-[#0B162C] mb-1">Recommended Evidence Classification</label>
+          <select id="rf-ev" name="proposed_evidence_level" class="museum-input text-xs">
+            {% for lvl in evidence_levels %}
+              <option value="{{ lvl.key }}">{{ lvl.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="rf-content" class="block text-xs font-bold text-[#0B162C] mb-1">Verified Findings &amp; Evidence Details *</label>
+          <textarea id="rf-content" name="proposed_content" rows="3" required class="museum-input text-xs" placeholder="Enter verifiable scholarly evidence with clear distinction between confirmed facts and hypotheses..."></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end">
+          <button type="submit" class="btn-gold text-xs">Queue for Curator Approval</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="text-sm text-stone-700">Please <a href="{{ url_for('login_page', next='/research/approvals') }}" class="font-bold text-[#9A7414] underline">sign in as a Curator or Admin</a> to submit new historical findings.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleTargetSelect(val) {
+    const objSel = document.getElementById("rf-target-obj");
+    const tlSel = document.getElementById("rf-target-tl");
+    if (val === "timeline") {
+      objSel.classList.add("hidden"); objSel.disabled = true; objSel.removeAttribute("name");
+      tlSel.classList.remove("hidden"); tlSel.disabled = false; tlSel.setAttribute("name", "target_id");
+    } else {
+      tlSel.classList.add("hidden"); tlSel.disabled = true; tlSel.removeAttribute("name");
+      objSel.classList.remove("hidden"); objSel.disabled = false; objSel.setAttribute("name", "target_id");
+    }
+  }
+</script>
+{% endblock %}

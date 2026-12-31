@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Historical Timeline &amp; Evidence Gaps — SMRITISETU{% endblock %}
+
+{% block content %}
+<section class="heritage-hero py-14">
+  <div class="heritage-hero-bg" style="background-image: url('{{ url_for('static', filename='images/museum_hero_hall.png') }}');"></div>
+  <div class="heritage-hero-overlay"></div>
+  <div class="max-w-7xl mx-auto px-4 relative z-10 flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <div class="text-xs uppercase tracking-[0.22em] text-[#F2D67B] font-bold mb-1.5">Module 8 · Transparent Chronological Exhibition</div>
+      <h1 class="text-3xl md:text-5xl font-bold text-[#FFFDF8]" data-i18n="timeline_heading">Historical Timeline &amp; Evidence Gaps</h1>
+      <p class="font-editorial text-lg sm:text-xl text-[#F0E6D2] mt-2 max-w-3xl">
+        Walk chronologically across documented eras alongside explicit historical discontinuities. SMRITISETU never fabricates a continuous historical narrative when archaeological or archival evidence between periods is missing.
+      </p>
+    </div>
+    <a href="{{ url_for('research_dashboard_page') }}" class="btn-gold text-sm">Open AI Gap Analysis &rarr;</a>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-4 py-9 space-y-8">
+  <!-- Interactive Visual Legend + Era Quick-Filter -->
+  <div class="museum-card p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+    <div class="flex flex-wrap items-center gap-4">
+      <span class="inline-flex items-center gap-2 font-semibold text-[#0B162C]"><span class="w-3.5 h-3.5 rounded-full bg-[#112240] ring-2 ring-[#C9A227] inline-block"></span> Verified / Strongly Supported Period</span>
+      <span class="inline-flex items-center gap-2 font-semibold text-[#754E34]"><span class="w-3.5 h-3.5 rounded-full bg-[#754E34] inline-block"></span> Uncertain / Contested Evidence</span>
+      <span class="inline-flex items-center gap-2 font-semibold text-[#8C371D]"><span class="w-3.5 h-3.5 rounded-full border-2 border-dashed border-[#B04A2A] bg-[#FAECE6] inline-block"></span> Visible Historical Gap (Missing Records)</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button type="button" onclick="filterTimeline('all')" data-tl-filter="all" class="px-3 py-1 rounded-lg bg-[#0B162C] text-[#F2D67B] font-bold">All ({{ timeline_entries|length }})</button>
+      <button type="button" onclick="filterTimeline('verified')" data-tl-filter="verified" class="px-3 py-1 rounded-lg bg-[#F0E6D2] text-[#0B162C] font-semibold">Verified</button>
+      <button type="button" onclick="filterTimeline('missing_gap')" data-tl-filter="missing_gap" class="px-3 py-1 rounded-lg bg-[#FAECE6] text-[#8C371D] font-semibold">Gaps Only</button>
+    </div>
+  </div>
+
+  <!-- Interactive Timeline Spine -->
+  <div class="timeline-spine">
+    {% for entry in timeline_entries %}
+      {% set ev_slug = entry.evidence_classification|lower|replace(' ', '-') %}
+      <article data-timeline-status="{{ entry.status }}" class="timeline-node reveal-on-scroll {% if entry.status == 'missing_gap' %}node-gap{% elif entry.status == 'uncertain' %}node-uncertain{% endif %}">
+        <div class="p-6 sm:p-7 {% if entry.status == 'missing_gap' %}gap-card{% else %}museum-card museum-card-hover{% endif %}">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3.5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#0B162C] text-[#F2D67B]">{{ entry.date_range }}</span>
+                <span class="ev-badge ev-{{ ev_slug }}">{{ entry.evidence_classification }}</span>
+                {% if entry.status == 'missing_gap' %}
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#8C371D] text-white text-[11px] font-bold uppercase tracking-wider">Unbridged Historical Gap</span>
+                {% endif %}
+              </div>
+              <h2 class="text-xl md:text-2xl font-bold {% if entry.status == 'missing_gap' %}text-[#8C371D]{% else %}text-[#0B162C]{% endif %}">
+                {{ entry.period_name }}
+              </h2>
+            </div>
+            <span class="font-mono text-xs text-[#754E34] font-semibold">{{ entry.timeline_id }}</span>
+          </div>
+
+          <p class="text-sm text-stone-800 leading-relaxed mb-5">{{ entry.summary }}</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-white/90 border border-[#9ED7B4]">
+              <div class="font-bold text-[#124C28] mb-1">Available Historical Evidence</div>
+              <p class="text-stone-700 whitespace-pre-line leading-relaxed">{{ entry.available_evidence }}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/90 border border-[#E6A892]">
+              <div class="font-bold text-[#8C371D] mb-1">Missing / Unknown Information</div>
+              <p class="text-stone-700 leading-relaxed">{{ entry.missing_information }}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/90 border border-[#EBD07F]">
+              <div class="font-bold text-[#7D5307] mb-1">Conflicting Interpretations</div>
+              <p class="text-stone-700 leading-relaxed">{{ entry.conflicting_interpretations }}</p>
+            </div>
+          </div>
+
+          <!-- Linked Artifacts with Thumbnail Previews -->
+          {% if entry.linked_objects %}
+            <div class="mt-5 pt-4 border-t border-[#E5D7BD]">
+              <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9A7414] mb-2.5">Catalogued Objects in This Era</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {% for lo in entry.linked_objects %}
+                  <a href="{{ url_for('object_details_page', object_id=lo.object_id) }}" class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FCF9F2] border border-[#D1BE9A] hover:border-[#C9A227] transition">
+                    {% if lo.images %}
+                      <img src="{{ lo.images[0].url }}" alt="{{ lo.name }}" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-[#C9A227]/40" />
+                    {% endif %}
+                    <div class="min-w-0">
+                      <div class="font-mono text-[11px] font-bold text-[#754E34]">{{ lo.object_id }}</div>
+                      <div class="font-bold text-xs text-[#0B162C] truncate">{{ lo.name }}</div>
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- Supporting References -->
+          <div class="mt-4 pt-3 border-t border-[#E5D7BD]/70 text-xs">
+            <span class="font-bold text-[#0B162C]">Supporting References:</span>
+            {% if entry.references %}
+              <ul class="list-disc pl-5 mt-1 space-y-0.5 text-stone-700">
+                {% for ref in entry.references %}
+                  <li>{{ ref }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <span class="text-[#8C371D] italic ml-1">No verified references currently bridge this period.</span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <!-- Computed Chronological Voids -->
+  {% if discontinuities.computed_object_gaps %}
+    <div class="museum-card p-6 sm:p-7">
+      <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#8C371D] mb-1">Automated Chronological Audit</div>
+      <h2 class="text-xl font-bold text-[#0B162C] mb-4">Detected Chronological Voids Between Catalogued Artifacts (&gt;60 Years)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for g in discontinuities.computed_object_gaps %}
+          <div class="p-4 rounded-xl bg-[#FAECE6]/75 border border-dashed border-[#B04A2A] text-xs">
+            <div class="font-bold text-[#8C371D] text-sm mb-1">{{ g.gap_years }}-Year Unrecorded Span ({{ g.from_end_year }} to {{ g.to_start_year }})</div>
+            <div class="text-stone-800"><strong>Between:</strong> {{ g.from_object }} &amp; {{ g.to_object }}</div>
+            <p class="text-stone-600 mt-1">{{ g.note }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Researcher Reference Submission -->
+  <div class="parchment-panel p-6 sm:p-8">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414]">Human-Verified Timeline Updates</div>
+        <h2 class="text-2xl font-bold text-[#0B162C]">Attach New Reference or Evidence to Timeline</h2>
+        <p class="text-xs text-stone-600 mt-1">All newly researched references enter the Curator Approval Queue and publish only after verification.</p>
+      </div>
+      <a href="{{ url_for('research_approvals_page') }}" class="btn-outline-brown text-xs">View Approval Queue</a>
+    </div>
+
+    {% if current_user %}
+      <form method="POST" action="{{ url_for('api_submit_finding') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" name="target_type" value="timeline" />
+        <input type="hidden" name="proposed_field" value="references" />
+        <div>
+          <label for="tl-target" class="block text-xs font-bold text-[#0B162C] mb-1">Timeline Segment / Gap *</label>
+          <select id="tl-target" name="target_id" required class="museum-input text-xs">
+            {% for entry in timeline_entries %}
+              <option value="{{ entry.timeline_id }}">{{ entry.timeline_id }} — {{ entry.period_name }} ({{ entry.date_range }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="tl-title" class="block text-xs font-bold text-[#0B162C] mb-1">Proposal Title *</label>
+          <input id="tl-title" name="title" type="text" required class="museum-input text-xs" placeholder="e.g., New Epigraphic Excavation Reference" />
+        </div>
+        <div>
+          <label for="tl-ref" class="block text-xs font-bold text-[#0B162C] mb-1">Verified Primary / Secondary Citation *</label>
+          <input id="tl-ref" name="proposed_reference" type="text" required class="museum-input text-xs" placeholder="Author, Title, Archive Vol., Year" />
+        </div>
+        <div>
+          <label for="tl-ev" class="block text-xs font-bold text-[#0B162C] mb-1">Evidence Classification</label>
+          <select id="tl-ev" name="proposed_evidence_level" class="museum-input text-xs">
+            {% for lvl in evidence_levels %}
+              <option value="{{ lvl.key }}">{{ lvl.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="tl-notes" class="block text-xs font-bold text-[#0B162C] mb-1">Evidence Summary &amp; Verification Notes *</label>
+          <textarea id="tl-notes" name="proposed_content" rows="3" required class="museum-input text-xs" placeholder="Describe the verifiable evidence and how it informs or refines this timeline segment..."></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end">
+          <button type="submit" class="btn-espresso text-xs">Submit for Curator Verification</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="p-4 rounded-xl bg-white border border-[#E5D7BD] flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm text-stone-700">Only authorized museum researchers and curators can submit new timeline references for verification.</span>
+        <a href="{{ url_for('login_page', next='/timeline') }}" class="btn-gold text-xs">Sign In as Curator</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterTimeline(mode) {
+    document.querySelectorAll("[data-timeline-status]").forEach((el) => {
+      const st = el.getAttribute("data-timeline-status");
+      el.style.display = mode === "all" || st === mode ? "" : "none";
+    });
+    document.querySelectorAll("[data-tl-filter]").forEach((btn) => {
+      const active = btn.getAttribute("data-tl-filter") === mode;
+      btn.classList.toggle("ring-2", active);
+      btn.classList.toggle("ring-[#C9A227]", active);
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}</title>
+  <meta name="description" content="SMRITISETU — Smart Museum and Digital Heritage Preservation Platform supporting UN SDG 11.4 with interactive 3D visualization, QR codes, RAG AI Chatbot, and Agentic Historical Gap Analysis." />
+
+  <!-- Classical Museum + Modern Editorial Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Royal Indian Digital Museum Design System -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Accessibility & Multilingual Utility Bar -->
+  <div class="utility-bar no-print">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-[#F2D67B] font-medium">
+          <span class="w-2 h-2 rounded-full {% if db_health.status == 'connected' %}bg-emerald-400{% else %}bg-[#DFBA4A]{% endif %}"></span>
+          UN SDG 11.4 · Digital Heritage Preservation
+        </span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:inline text-slate-300 text-xs">
+          {% if db_health.status == 'connected' %}
+            MongoDB Connected ({{ db_health.database }})
+          {% else %}
+            MongoDB Demo Mode (Set MONGO_URI for persistent Atlas/Local)
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="a11y-text-btn" type="button" class="px-2 py-0.5 rounded border border-[#C9A227]/40 hover:bg-[#C9A227]/20 text-xs transition" aria-label="Toggle large text">A+ Text</button>
+        <button id="a11y-contrast-btn" type="button" class="px-2 py-0.5 rounded border border-[#C9A227]/40 hover:bg-[#C9A227]/20 text-xs transition" aria-label="Toggle high contrast">Contrast</button>
+        <a href="{{ url_for('museum_page') }}#bookmarks" class="px-2 py-0.5 rounded border border-[#C9A227]/40 hover:bg-[#C9A227]/20 text-xs inline-flex items-center gap-1 transition" title="Saved Bookmarks">
+          ★ <span id="bookmark-count-badge">0</span>
+        </a>
+        <label for="lang-switcher" class="sr-only">Select Language</label>
+        <select id="lang-switcher" class="bg-[#0B162C] text-[#F8E8B0] border border-[#C9A227]/50 rounded px-2 py-0.5 text-xs focus:outline-none">
+          <option value="en">English</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Museum Navigation -->
+  <header class="museum-nav no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <a href="{{ url_for('index') }}" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F2D67B] via-[#C9A227] to-[#8F6214] flex items-center justify-center text-[#070F1F] font-heritage font-bold text-xl shadow-lg ring-1 ring-[#F2D67B]/60">
+          S
+        </div>
+        <div>
+          <div class="font-heritage font-bold text-lg tracking-widest text-[#FCF9F2] group-hover:text-[#F2D67B] transition">SMRITISETU</div>
+          <div class="text-[11px] text-[#DFBA4A]/90 leading-tight" data-i18n="brand_sub">Smart Museum &amp; Digital Heritage Vault</div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation (All Original Links Preserved) -->
+      <nav class="hidden lg:flex items-center gap-0.5" aria-label="Main Navigation">
+        <a href="{{ url_for('index') }}" class="nav-link-museum {% if request.endpoint == 'index' %}active{% endif %}" data-i18n="nav_home">Home</a>
+        <a href="{{ url_for('museum_page') }}" class="nav-link-museum {% if request.endpoint in ('museum_page', 'object_details_page') %}active{% endif %}" data-i18n="nav_museum">Digital Museum</a>
+        <a href="{{ url_for('timeline_page') }}" class="nav-link-museum {% if request.endpoint == 'timeline_page' %}active{% endif %}" data-i18n="nav_timeline">Timeline</a>
+        <a href="{{ url_for('chatbot_page') }}" class="nav-link-museum {% if request.endpoint == 'chatbot_page' %}active{% endif %}" data-i18n="nav_chatbot">AI Heritage Chat</a>
+        <a href="{{ url_for('qr_codes_page') }}" class="nav-link-museum {% if request.endpoint == 'qr_codes_page' %}active{% endif %}" data-i18n="nav_qr">QR Studio</a>
+        <a href="{{ url_for('research_dashboard_page') }}" class="nav-link-museum {% if request.endpoint == 'research_dashboard_page' %}active{% endif %}" data-i18n="nav_research">Research AI</a>
+        <a href="{{ url_for('research_approvals_page') }}" class="nav-link-museum {% if request.endpoint == 'research_approvals_page' %}active{% endif %}" data-i18n="nav_approvals">Approvals</a>
+        <a href="{{ url_for('about_page') }}" class="nav-link-museum {% if request.endpoint == 'about_page' %}active{% endif %}" data-i18n="nav_about">About SDG 11</a>
+      </nav>
+
+      <!-- Auth Actions -->
+      <div class="hidden lg:flex items-center gap-2 shrink-0">
+        {% if current_user %}
+          <a href="{{ url_for('admin_dashboard') }}" class="btn-gold !py-1.5 !px-3.5 text-xs" data-i18n="nav_dashboard">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn-outline-gold !py-1.5 !px-3 text-xs" data-i18n="nav_logout">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="btn-gold !py-1.5 !px-3.5 text-xs" data-i18n="nav_login">Curator Login</a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg border border-[#C9A227]/50 text-[#F2D67B]" aria-label="Toggle Menu" aria-expanded="false">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-[#C9A227]/30 bg-[#070F1F] px-4 py-3 space-y-1">
+      <a href="{{ url_for('index') }}" class="block nav-link-museum" data-i18n="nav_home">Home</a>
+      <a href="{{ url_for('museum_page') }}" class="block nav-link-museum" data-i18n="nav_museum">Digital Museum</a>
+      <a href="{{ url_for('timeline_page') }}" class="block nav-link-museum" data-i18n="nav_timeline">Timeline</a>
+      <a href="{{ url_for('chatbot_page') }}" class="block nav-link-museum" data-i18n="nav_chatbot">AI Heritage Chat</a>
+      <a href="{{ url_for('qr_codes_page') }}" class="block nav-link-museum" data-i18n="nav_qr">QR Studio</a>
+      <a href="{{ url_for('research_dashboard_page') }}" class="block nav-link-museum" data-i18n="nav_research">Research AI</a>
+      <a href="{{ url_for('research_approvals_page') }}" class="block nav-link-museum" data-i18n="nav_approvals">Approvals</a>
+      <a href="{{ url_for('about_page') }}" class="block nav-link-museum" data-i18n="nav_about">About SDG 11</a>
+      <div class="pt-2.5 mt-2 border-t border-[#C9A227]/25 flex gap-2">
+        {% if current_user %}
+          <a href="{{ url_for('admin_dashboard') }}" class="btn-gold !py-2 text-xs flex-1">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn-outline-gold !py-2 text-xs flex-1">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="btn-gold !py-2 text-xs flex-1">Curator Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-7xl mx-auto w-full px-4 pt-4 space-y-2 no-print">
+        {% for category, message in messages %}
+          <div class="px-4 py-3 rounded-xl border text-sm font-medium flex items-center justify-between shadow-sm
+            {% if category == 'success' %}bg-emerald-50 border-emerald-300 text-emerald-950
+            {% elif category == 'danger' %}bg-red-50 border-red-300 text-red-950
+            {% elif category == 'warning' %}bg-amber-50 border-amber-300 text-amber-950
+            {% else %}bg-[#F0E6D2] border-[#C9A227] text-[#0B162C]{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="ml-4 font-bold opacity-60 hover:opacity-100" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main id="main-content" class="flex-1">
+    {% if error_title %}
+      <div class="max-w-2xl mx-auto px-4 py-20 text-center">
+        <div class="museum-card p-10">
+          <h1 class="text-3xl font-bold text-[#0B162C] mb-3">{{ error_title }}</h1>
+          <p class="text-stone-600 mb-6">{{ error_message }}</p>
+          <a href="{{ url_for('museum_page') }}" class="btn-gold">Return to Digital Museum</a>
+        </div>
+      </div>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <!-- Royal Indian Museum Footer -->
+  <footer class="mt-20 bg-[#070F1F] text-[#E5D7BD] border-t-2 border-[#C9A227]/60 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#F2D67B] to-[#9A7414] flex items-center justify-center text-[#070F1F] font-heritage font-bold text-lg">S</div>
+          <div class="font-heritage text-xl font-bold tracking-widest text-[#F2D67B]">SMRITISETU</div>
+        </div>
+        <p class="text-sm text-slate-300 max-w-md leading-relaxed" data-i18n="footer_note">
+          Supporting UN SDG 11.4 — Safeguarding Cultural &amp; Natural Heritage Without Fabricating History.
+        </p>
+        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+          Built with Python Flask, MongoDB GridFS, Interactive 3D (GLB/GLTF), Mobile-Ready QR Placards, Grounded RAG AI, and Human-Reviewed Agentic Historical Gap Analysis.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-[0.18em] text-[#DFBA4A] mb-3.5">Visitor Exploration</h3>
+        <ul class="space-y-2 text-sm text-slate-300">
+          <li><a href="{{ url_for('museum_page') }}" class="hover:text-[#F2D67B] transition">Digital Museum Catalogue</a></li>
+          <li><a href="{{ url_for('timeline_page') }}" class="hover:text-[#F2D67B] transition">Historical Timeline &amp; Gaps</a></li>
+          <li><a href="{{ url_for('chatbot_page') }}" class="hover:text-[#F2D67B] transition">AI Heritage Chatbot</a></li>
+          <li><a href="{{ url_for('qr_codes_page') }}" class="hover:text-[#F2D67B] transition">QR Code Scanner &amp; Studio</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-[0.18em] text-[#DFBA4A] mb-3.5">Curators &amp; Research</h3>
+        <ul class="space-y-2 text-sm text-slate-300">
+          <li><a href="{{ url_for('research_dashboard_page') }}" class="hover:text-[#F2D67B] transition">Agentic AI Research Dashboard</a></li>
+          <li><a href="{{ url_for('research_approvals_page') }}" class="hover:text-[#F2D67B] transition">Curator Approval Queue</a></li>
+          <li><a href="{{ url_for('admin_dashboard') }}" class="hover:text-[#F2D67B] transition">Admin Management Portal</a></li>
+          <li><a href="{{ url_for('about_page') }}" class="hover:text-[#F2D67B] transition">UN SDG 11.4 Mission</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-[#C9A227]/20 py-4 text-center text-xs text-slate-400">
+      &copy; {{ current_year }} SMRITISETU Smart Museum &amp; Digital Heritage Preservation Platform · Transparent Sources · Zero Fabricated History
+    </div>
+  </footer>
+
+  <!-- Interactive Artifact Quick-Preview Modal -->
+  <div id="artifact-quick-modal" class="hidden fixed inset-0 z-50 bg-[#070F1F]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="museum-card max-w-3xl w-full p-6 sm:p-7 relative animate-fade-up border-2 border-[#C9A227]/60">
+      <button id="artifact-quick-close" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F0E6D2] hover:bg-[#E5D7BD] text-[#0B162C] font-bold flex items-center justify-center" aria-label="Close Preview">&times;</button>
+      <div id="artifact-quick-body"></div>
+    </div>
+  </div>
+
+  <!-- Global Confirmation Modal (Delete / Archive) -->
+  <div id="confirm-action-modal" class="hidden fixed inset-0 z-50 bg-[#070F1F]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="museum-card max-w-md w-full p-6 animate-fade-up border border-[#C9A227]/50">
+      <h3 id="confirm-modal-title" class="text-xl font-bold text-[#0B162C] mb-2">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-stone-700 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-modal-cancel" type="button" class="btn-outline-brown text-sm">Cancel</button>
+        <button id="confirm-modal-proceed" type="button" class="px-4 py-2 rounded-lg bg-[#8C371D] hover:bg-[#702A15] text-white font-semibold text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Image Lightbox -->
+  <div id="image-lightbox" class="hidden fixed inset-0 z-50 bg-[#070F1F]/92 backdrop-blur-md flex flex-col items-center justify-center p-4">
+    <button id="lightbox-close" type="button" class="self-end mb-2 px-3.5 py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 text-sm border border-[#C9A227]/40">Close &times;</button>
+    <img id="lightbox-img" src="" alt="Archival Artifact Photograph" class="max-h-[80vh] max-w-[92vw] rounded-xl border border-[#C9A227]/60 shadow-2xl" />
+    <p id="lightbox-caption" class="text-[#F8E8B0] text-sm mt-3 text-center max-w-2xl font-editorial text-lg"></p>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

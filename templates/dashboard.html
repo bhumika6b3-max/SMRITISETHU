@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Admin &amp; Museum Management Dashboard — SMRITISETU{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+  <!-- Header Banner -->
+  <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-[#0B162C] via-[#112240] to-[#1B3158] border-2 border-[#C9A227]/55 text-[#FFFDF8] flex flex-wrap items-center justify-between gap-4 shadow-xl">
+    <div>
+      <div class="text-xs uppercase tracking-[0.2em] text-[#F2D67B] font-bold">Module 1 · Museum Management Portal</div>
+      <h1 class="text-3xl font-bold mt-1">Admin &amp; Curatorial Dashboard</h1>
+      <p class="text-sm text-slate-300 mt-1">
+        Signed in as <strong class="text-[#F8E8B0]">{{ current_user.full_name }}</strong>
+        <span class="ml-2 px-2.5 py-0.5 rounded bg-[#C9A227]/20 border border-[#C9A227]/40 text-[#F2D67B] text-xs uppercase font-bold">{{ current_user.role }}</span>
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      <a href="{{ url_for('add_object_page') }}" class="btn-gold text-sm">+ Add Historical Object</a>
+      <a href="{{ url_for('qr_codes_page') }}" class="btn-outline-gold text-sm">QR Code Studio</a>
+      <a href="{{ url_for('research_approvals_page') }}" class="btn-outline-gold text-sm">
+        Approvals ({{ analytics.pending_approvals }})
+      </a>
+    </div>
+  </div>
+
+  <!-- MongoDB Status Notice -->
+  <div class="px-4 py-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 {% if db_health.status == 'connected' %}bg-[#E4F5EB] border-[#9ED7B4] text-[#124C28]{% else %}bg-[#FDF2D1] border-[#EBD07F] text-[#7D5307]{% endif %}">
+    <span><strong>Database Engine:</strong> {{ db_health.message }}</span>
+    <span class="font-mono font-bold">Collections Active: {{ db_health.collections|length }}</span>
+  </div>
+
+  <!-- Key Analytics Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="museum-plaque p-4">
+      <div class="text-xs text-[#754E34] font-bold">Total Active Objects</div>
+      <div class="text-2xl font-heritage font-bold text-[#0B162C] mt-1">{{ analytics.total_objects }}</div>
+    </div>
+    <div class="museum-plaque p-4">
+      <div class="text-xs text-[#754E34] font-bold">Physical Display</div>
+      <div class="text-2xl font-heritage font-bold text-[#9A7414] mt-1">{{ analytics.physical_exhibition }}</div>
+      <div class="text-[11px] text-stone-500">{{ analytics.physical_share_pct }}% of active</div>
+    </div>
+    <div class="museum-plaque p-4">
+      <div class="text-xs text-[#754E34] font-bold">Digitally Preserved</div>
+      <div class="text-2xl font-heritage font-bold text-[#124C28] mt-1">{{ analytics.digital_vault }}</div>
+      <div class="text-[11px] text-stone-500">{{ analytics.digital_share_pct }}% virtual access</div>
+    </div>
+    <div class="museum-plaque p-4">
+      <div class="text-xs text-[#754E34] font-bold">3D Models Ready</div>
+      <div class="text-2xl font-heritage font-bold text-[#103766] mt-1">{{ analytics.with_3d_models }}</div>
+      <div class="text-[11px] text-stone-500">{{ analytics.without_3d_models }} photo-only</div>
+    </div>
+    <div class="museum-plaque p-4">
+      <div class="text-xs text-[#754E34] font-bold">Conservation Alerts</div>
+      <div class="text-2xl font-heritage font-bold text-[#8C371D] mt-1">{{ analytics.conservation_alerts }}</div>
+      <div class="text-[11px] text-stone-500">Fragile / Critical</div>
+    </div>
+    <div class="museum-plaque p-4">
+      <div class="text-xs text-[#754E34] font-bold">QR Scans &amp; AI Chats</div>
+      <div class="text-2xl font-heritage font-bold text-[#0B162C] mt-1">{{ analytics.total_qr_scans }} / {{ analytics.total_chat_turns }}</div>
+      <div class="text-[11px] text-stone-500">{{ analytics.total_views }} total views</div>
+    </div>
+  </div>
+
+  <!-- Premium Charts Row -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="museum-card p-6">
+      <h2 class="text-lg font-bold text-[#0B162C] mb-4">Evidence Classification Distribution</h2>
+      <div class="h-60"><canvas id="evidenceChart"></canvas></div>
+    </div>
+    <div class="museum-card p-6">
+      <h2 class="text-lg font-bold text-[#0B162C] mb-4">Preservation Condition &amp; Display Mix</h2>
+      <div class="h-60"><canvas id="conditionChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Historical Object Management Table -->
+  <div class="museum-card overflow-hidden">
+    <div class="p-5 border-b border-[#E5D7BD] flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold text-[#0B162C]">Registered Historical Objects ({{ objects|length }})</h2>
+        <p class="text-xs text-stone-600">Manage exhibition status, edit documentation, download mobile QR placards, or archive/delete with confirmation.</p>
+      </div>
+      <a href="{{ url_for('add_object_page') }}" class="btn-espresso text-xs">+ Register New Object</a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#0B162C] text-[#F2D67B] text-xs uppercase tracking-wider">
+          <tr>
+            <th class="p-3.5">Object &amp; Unique ID</th>
+            <th class="p-3.5">Period</th>
+            <th class="p-3.5">Exhibition Status</th>
+            <th class="p-3.5">Preservation</th>
+            <th class="p-3.5">Evidence</th>
+            <th class="p-3.5">3D</th>
+            <th class="p-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5D7BD]">
+          {% for obj in objects %}
+            {% set ev_slug = obj.evidence_classification|lower|replace(' ', '-') %}
+            <tr class="hover:bg-[#FCF9F2] {% if obj.archived %}opacity-60 bg-stone-100{% endif %}">
+              <td class="p-3.5">
+                <div class="font-bold text-[#0B162C]">{{ obj.name }}</div>
+                <div class="font-mono text-xs text-[#754E34]">{{ obj.object_id }} {% if obj.is_demonstration %}· <span class="text-[#9A7414]">Demo</span>{% endif %}</div>
+              </td>
+              <td class="p-3.5 text-xs text-stone-700">{{ obj.period }}<br><span class="text-stone-500">{{ obj.estimated_date }}</span></td>
+              <td class="p-3.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {% if obj.exhibition_status == 'Physical Exhibition' %}status-physical{% elif obj.exhibition_status == 'Under Conservation' %}status-conservation{% else %}status-digital{% endif %}">
+                  {{ obj.exhibition_status }}
+                </span>
+              </td>
+              <td class="p-3.5 text-xs font-semibold {% if obj.preservation_condition in ('Critical', 'Fragile') %}text-[#8C371D]{% else %}text-stone-700{% endif %}">
+                {{ obj.preservation_condition }}
+              </td>
+              <td class="p-3.5"><span class="ev-badge ev-{{ ev_slug }}">{{ obj.evidence_classification }}</span></td>
+              <td class="p-3.5 text-xs font-bold">
+                {% if obj.model_3d_url %}<span class="text-[#124C28]">GLB/3D</span>{% else %}<span class="text-stone-400">Photo Only</span>{% endif %}
+              </td>
+              <td class="p-3.5 text-right whitespace-nowrap space-x-1">
+                <a href="{{ url_for('object_details_page', object_id=obj.object_id) }}" class="px-2.5 py-1 rounded bg-[#F0E6D2] hover:bg-[#E5D7BD] text-xs font-semibold text-[#0B162C]">View</a>
+                <a href="{{ url_for('edit_object_page', object_id=obj.object_id) }}" class="px-2.5 py-1 rounded bg-[#FDF2D1] hover:bg-[#EBD07F] text-xs font-semibold text-[#7D5307]">Edit</a>
+                <a href="{{ url_for('download_qr_code', object_id=obj.object_id) }}" class="px-2.5 py-1 rounded bg-[#E4F5EB] hover:bg-[#9ED7B4] text-xs font-semibold text-[#124C28]">QR</a>
+
+                <form method="POST" action="{{ url_for('archive_object_route', object_id=obj.object_id) }}" class="inline"
+                      data-confirm-title="{% if obj.archived %}Restore Object{% else %}Archive Object{% endif %}"
+                      data-confirm-message="Are you sure you want to {% if obj.archived %}restore{% else %}archive{% endif %} {{ obj.name }} ({{ obj.object_id }})?">
+                  <input type="hidden" name="action" value="{% if obj.archived %}restore{% else %}archive{% endif %}" />
+                  <button type="submit" class="px-2.5 py-1 rounded bg-stone-200 hover:bg-stone-300 text-xs font-semibold text-stone-800">
+                    {% if obj.archived %}Restore{% else %}Archive{% endif %}
+                  </button>
+                </form>
+
+                {% if current_user.role == 'admin' %}
+                  <form method="POST" action="{{ url_for('delete_object_route', object_id=obj.object_id) }}" class="inline"
+                        data-confirm-title="Permanently Delete Historical Object"
+                        data-confirm-message="This will permanently remove {{ obj.name }} ({{ obj.object_id }}), its synced documents, and QR code from MongoDB. Continue?">
+                    <button type="submit" class="px-2.5 py-1 rounded bg-[#FAECE6] hover:bg-[#E6A892] text-xs font-semibold text-[#8C371D]">Delete</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Visitor Feedback & Recent AI Reports -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="museum-card p-6">
+      <h2 class="text-lg font-bold text-[#0B162C] mb-4">Recent Visitor Feedback ({{ analytics.feedback_count }})</h2>
+      {% if feedback_items %}
+        <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+          {% for fb in feedback_items %}
+            <div class="p-3.5 rounded-xl bg-[#FCF9F2] border border-[#E5D7BD]">
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-bold text-[#0B162C]">{{ fb.visitor_name }} {% if fb.object_id %}<span class="font-mono text-[#754E34]">({{ fb.object_id }})</span>{% endif %}</span>
+                <span class="text-[#C9A227] font-bold">{{ '★' * fb.rating }}{{ '☆' * (5 - fb.rating) }}</span>
+              </div>
+              <p class="text-sm text-stone-700">{{ fb.comment }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-sm text-stone-500">No visitor feedback submitted yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="museum-card p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-[#0B162C]">Recent AI Gap Analysis Reports</h2>
+        <a href="{{ url_for('research_dashboard_page') }}" class="text-xs font-bold text-[#9A7414] hover:underline">Open Research AI &rarr;</a>
+      </div>
+      <div class="space-y-3">
+        {% for rep in recent_reports %}
+          <div class="p-3.5 rounded-xl bg-[#FCF9F2] border border-[#E5D7BD] flex items-center justify-between gap-3">
+            <div>
+              <div class="font-mono text-xs font-bold text-[#0B162C]">{{ rep.report_id }}</div>
+              <div class="text-xs text-stone-600">By {{ rep.triggered_by }} · {{ rep.created_at[:16].replace('T',' ') }} UTC</div>
+            </div>
+            <div class="flex gap-1.5">
+              <a href="{{ url_for('api_export_report', report_id=rep.report_id, format='markdown') }}" class="px-2.5 py-1 rounded bg-[#0B162C] text-[#F2D67B] text-xs font-semibold">MD</a>
+              <a href="{{ url_for('api_export_report', report_id=rep.report_id, format='json') }}" class="px-2.5 py-1 rounded bg-[#F0E6D2] text-[#0B162C] text-xs font-semibold">JSON</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const evidenceData = {{ analytics.by_evidence | tojson }};
+  const conditionData = {{ analytics.by_condition | tojson }};
+
+  if (window.Chart) {
+    new Chart(document.getElementById("evidenceChart"), {
+      type: "bar",
+      data: {
+        labels: Object.keys(evidenceData),
+        datasets: [{
+          label: "Objects",
+          data: Object.values(evidenceData),
+          backgroundColor: ["#124C28", "#103766", "#C9A227", "#B04A2A", "#64748B"],
+          borderRadius: 10
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    new Chart(document.getElementById("conditionChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(conditionData),
+        datasets: [{
+          data: Object.values(conditionData),
+          backgroundColor: ["#124C28", "#C9A227", "#754E34", "#B04A2A", "#8C371D", "#1B3158"]
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+</script>
+{% endblock %}

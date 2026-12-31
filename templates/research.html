@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard — Agentic AI Gap Analysis — SMRITISETU{% endblock %}
+
+{% block content %}
+<!-- Sophisticated AI Research Laboratory Hero -->
+<section class="heritage-hero py-12 no-print">
+  <div class="heritage-hero-bg" style="background-image: url('{{ url_for('static', filename='images/museum_research_lab.png') }}'), url('{{ url_for('static', filename='images/museum_hero_hall.png') }}');"></div>
+  <div class="heritage-hero-overlay"></div>
+  <div class="max-w-7xl mx-auto px-4 relative z-10 flex flex-wrap items-center justify-between gap-5">
+    <div>
+      <div class="text-xs uppercase tracking-[0.22em] text-[#F2D67B] font-bold mb-1.5">Module 7 · 10-Stage Agentic AI Research Laboratory</div>
+      <h1 class="text-3xl md:text-4xl font-bold text-[#FFFDF8]" data-i18n="research_heading">Agentic AI Historical Research &amp; Gap Analysis</h1>
+      <p class="font-editorial text-lg text-[#F0E6D2] mt-1.5 max-w-3xl">
+        Autonomous multi-tool curatorial research agent auditing metadata completeness, evidence confidence, scholarly conflicts, dynamic priorities, and verifiable source leads — strictly isolating AI findings until curator approval.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      {% if current_user %}
+        <form method="POST" action="{{ url_for('api_run_research_agent') }}" class="flex flex-wrap items-center gap-2">
+          <select name="target_object_id" aria-label="Research Scope" class="bg-[#0B162C]/90 text-[#F8E8B0] border border-[#C9A227]/60 rounded-xl px-3 py-2.5 text-xs">
+            <option value="">Entire Museum Archive</option>
+            {% for o in objects %}
+              <option value="{{ o.object_id }}">Deep Research: {{ o.object_id }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-gold text-sm">Run Live AI Research Agent</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login_page', next='/research') }}" class="btn-gold text-sm">Sign In to Run AI Agent</a>
+      {% endif %}
+      <a href="{{ url_for('research_approvals_page') }}" class="btn-outline-gold text-sm">Curator Approvals ({{ pending_count }})</a>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+  <!-- AI Execution Mode & Fallback Transparency Banner -->
+  {% set ai_mode = report.ai_mode if report.ai_mode is defined else {'mode_label': 'Verified Local Archive Fallback Mode', 'is_fallback': true, 'notice': 'Operating strictly on MongoDB verified archive records.'} %}
+  <div class="p-4 rounded-2xl border-2 flex flex-wrap items-center justify-between gap-3 {% if ai_mode.is_fallback %}bg-[#FDF2D1]/70 border-[#DFBA4A] text-[#5C3D05]{% else %}bg-[#E5EFF9] border-[#A4C5E8] text-[#103766]{% endif %}">
+    <div class="text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-2 mb-0.5">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {% if ai_mode.is_fallback %}bg-[#9A7414] text-white{% else %}bg-[#103766] text-white{% endif %}">
+          {% if ai_mode.is_fallback %}FALLBACK MODE ACTIVE{% else %}LIVE LLM AGENT{% endif %}
+        </span>
+        <strong>{{ ai_mode.mode_label }}</strong>
+      </div>
+      <p class="text-xs opacity-90">{{ ai_mode.notice }}</p>
+      {% if report.external_tools_status %}
+        <p class="text-[11px] opacity-80 mt-0.5"><strong>Approved Research Tool Status:</strong> {{ report.external_tools_status }}</p>
+      {% endif %}
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="badge-ai-proposal">AI Findings Badged Separately</span>
+      <span class="badge-human-verified">Human Approval Required</span>
+    </div>
+  </div>
+
+  <!-- Report Metadata & Export Bar -->
+  <div class="museum-card p-5 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="text-xs text-[#754E34] font-semibold">Latest Generated Gap Analysis Report · Scope: <strong>{{ report.scope or "Full Museum Archive" }}</strong></div>
+      <div class="flex flex-wrap items-center gap-2 mt-0.5">
+        <span class="font-mono font-bold text-lg text-[#0B162C]">{{ report.report_id }}</span>
+        <span class="text-xs text-stone-600">· Triggered by <strong>{{ report.triggered_by }}</strong> · {{ report.created_at[:19].replace('T',' ') }} UTC</span>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 no-print">
+      <a href="{{ url_for('api_export_report', report_id=report.report_id, format='markdown') }}" class="btn-espresso !py-1.5 !px-3.5 text-xs">Export Markdown (.md)</a>
+      <a href="{{ url_for('api_export_report', report_id=report.report_id, format='json') }}" class="btn-outline-brown !py-1.5 !px-3.5 text-xs">Export JSON</a>
+      <button type="button" onclick="window.print()" class="btn-outline-brown !py-1.5 !px-3.5 text-xs">Print / PDF</button>
+    </div>
+  </div>
+
+  <!-- Summary Laboratory Metrics -->
+  {% set m = report.summary_metrics %}
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="museum-plaque p-4 text-center">
+      <div class="text-2xl font-heritage font-bold text-[#0B162C]">{{ m.objects_analyzed }}</div>
+      <div class="text-[11px] font-bold text-[#754E34]">Objects Audited</div>
+    </div>
+    <div class="museum-plaque p-4 text-center">
+      <div class="text-2xl font-heritage font-bold text-[#103766]">{{ m.avg_evidence_confidence if m.avg_evidence_confidence is defined else '—' }}<span class="text-sm">/100</span></div>
+      <div class="text-[11px] font-bold text-[#754E34]">Avg Confidence</div>
+    </div>
+    <div class="museum-plaque p-4 text-center">
+      <div class="text-2xl font-heritage font-bold text-[#8C371D]">{{ m.critical_priority_objects }}</div>
+      <div class="text-[11px] font-bold text-[#754E34]">Critical Priority</div>
+    </div>
+    <div class="museum-plaque p-4 text-center">
+      <div class="text-2xl font-heritage font-bold text-[#9A7414]">{{ m.high_priority_objects }}</div>
+      <div class="text-[11px] font-bold text-[#754E34]">High Priority</div>
+    </div>
+    <div class="museum-plaque p-4 text-center">
+      <div class="text-2xl font-heritage font-bold text-[#7D5307]">{{ m.conflicting_claims_detected }}</div>
+      <div class="text-[11px] font-bold text-[#754E34]">Conflicting Claims</div>
+    </div>
+    <div class="museum-plaque p-4 text-center">
+      <div class="text-2xl font-heritage font-bold text-[#8C371D]">{{ m.explicit_timeline_gaps }}</div>
+      <div class="text-[11px] font-bold text-[#754E34]">Timeline Gaps</div>
+    </div>
+  </div>
+
+  <!-- Executive Brief + Live Agent Activity Log -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-5 parchment-panel p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414]">Curator Executive Brief</span>
+          <span class="badge-ai-proposal">AI Synthesis</span>
+        </div>
+        <h2 class="text-2xl font-bold text-[#0B162C] mb-3">Automated Archive Assessment</h2>
+        <p class="text-sm text-stone-800 leading-relaxed mb-5">{{ report.executive_brief }}</p>
+      </div>
+      <div class="p-4 rounded-xl bg-[#E4F5EB] border border-[#9ED7B4] text-xs text-[#124C28]">
+        <strong>Historical Integrity Guarantee:</strong> {{ report.integrity_statement }}
+      </div>
+    </div>
+
+    <!-- Real Agent Activity Log -->
+    <div class="lg:col-span-7 agent-log-panel p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#C9A227]/30">
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#DFBA4A] font-bold">Live Tool Telemetry</div>
+          <h2 class="text-xl font-bold text-[#FFFDF8]">Agent Activity Log</h2>
+        </div>
+        <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-white/10 text-[#F2D67B]">
+          {{ (report.agent_activity_log or report.agent_steps)|length }} Tool Executions Logged
+        </span>
+      </div>
+      <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1 font-mono text-xs">
+        {% if report.agent_activity_log %}
+          {% for log in report.agent_activity_log %}
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 mt-0.5
+                {% if log.status == 'completed' %}bg-emerald-500/20 text-emerald-300 border border-emerald-400/40
+                {% elif log.status == 'flagged' %}bg-amber-500/20 text-amber-200 border border-amber-400/40
+                {% else %}bg-sky-500/20 text-sky-200 border border-sky-400/40{% endif %}">
+                S{{ log.stage }}
+              </span>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[#F2D67B] font-bold">{{ log.tool_name }}()</span>
+                  <span class="text-slate-400 text-[10px]">{{ log.timestamp }} · {{ log.targets_examined }} target(s)</span>
+                </div>
+                <div class="text-slate-200 mt-0.5 font-sans">{{ log.action }}</div>
+                <div class="text-slate-400 text-[11px] mt-0.5 font-sans">&rarr; {{ log.outcome }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          {% for step in report.agent_steps %}
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+              <span class="text-[#F2D67B] font-bold">{{ step.step }}. {{ step.name }}:</span>
+              <span class="text-slate-300 font-sans">{{ step.detail }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Curator Research Priority Queue (Existing Heading & Columns Preserved + Enhanced Breakdown) -->
+  <div class="museum-card overflow-hidden">
+    <div class="p-6 border-b border-[#E5D7BD] flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-[#0B162C]">Curator Research Priority Queue</h2>
+        <p class="text-xs text-stone-600 mt-0.5">Dynamic 8-factor priority score combining evidence confidence, chronology gaps, provenance deficits, missing primary sources, conflicts, and conservation urgency.</p>
+      </div>
+      <span class="badge-ai-proposal">AI Dynamic Priority Matrix</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#0B162C] text-[#F2D67B] text-xs uppercase tracking-wider">
+          <tr>
+            <th class="p-3.5">Priority Score</th>
+            <th class="p-3.5">Object &amp; Evidence</th>
+            <th class="p-3.5">Missing Information</th>
+            <th class="p-3.5">Recommended Investigation Actions &amp; Plan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5D7BD]">
+          {% for item in report.priority_queue %}
+            {% set ev_slug = item.evidence_classification|lower|replace(' ', '-') %}
+            <tr class="align-top hover:bg-[#FCF9F2]">
+              <td class="p-4 whitespace-nowrap">
+                <span class="px-3 py-1 rounded-full text-xs font-bold inline-block
+                  {% if item.priority_tier == 'Critical' %}bg-[#FAECE6] text-[#8C371D] border border-[#E6A892]
+                  {% elif item.priority_tier == 'High' %}bg-[#FDF2D1] text-[#7D5307] border border-[#EBD07F]
+                  {% elif item.priority_tier == 'Medium' %}bg-[#E5EFF9] text-[#103766] border border-[#A4C5E8]
+                  {% else %}bg-[#E4F5EB] text-[#124C28] border border-[#9ED7B4]{% endif %}">
+                  {{ item.priority_tier }} · {{ item.priority_score }}/100
+                </span>
+                {% if item.evidence_confidence_score is defined %}
+                  <div class="mt-2 text-[11px] text-stone-600">
+                    Confidence: <strong class="text-[#0B162C]">{{ item.evidence_confidence_score }}/100</strong>
+                  </div>
+                  <div class="w-28 h-1.5 bg-stone-200 rounded-full overflow-hidden mt-1">
+                    <div class="h-full bg-[#103766]" style="width: {{ item.evidence_confidence_score }}%"></div>
+                  </div>
+                {% endif %}
+                {% if item.metadata_completeness_pct is defined %}
+                  <div class="mt-1 text-[11px] text-stone-500">Metadata: {{ item.metadata_completeness_pct }}%</div>
+                {% endif %}
+              </td>
+              <td class="p-4">
+                <a href="{{ url_for('object_details_page', object_id=item.object_id) }}" class="font-bold text-[#0B162C] hover:text-[#9A7414]">{{ item.name }}</a>
+                <div class="font-mono text-xs text-[#754E34] mt-0.5">{{ item.object_id }} · {{ item.period }}</div>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  <span class="ev-badge ev-{{ ev_slug }}">{{ item.evidence_classification }}</span>
+                  {% if item.primary_sources_count is defined %}
+                    <span class="px-2 py-0.5 rounded bg-[#F0E6D2] text-[10px] font-bold text-[#0B162C]">
+                      Primary Sources: {{ item.primary_sources_count }}
+                    </span>
+                  {% endif %}
+                </div>
+                {% if item.score_breakdown is defined %}
+                  <div class="mt-2 flex flex-wrap gap-1 text-[10px] text-stone-500">
+                    {% for bk, bv in item.score_breakdown.items() %}
+                      {% if bv > 0 %}
+                        <span class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200">{{ bk|replace('_',' ') }}: +{{ bv }}</span>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </td>
+              <td class="p-4 text-xs">
+                {% if item.missing_fields %}
+                  <ul class="list-disc pl-4 space-y-1 text-[#8C371D]">
+                    {% for mf in item.missing_fields %}<li>{{ mf }}</li>{% endfor %}
+                  </ul>
+                {% else %}
+                  <span class="text-[#124C28] font-semibold">Core metadata complete</span>
+                {% endif %}
+              </td>
+              <td class="p-4 text-xs text-stone-700 space-y-2">
+                <ul class="list-disc pl-4 space-y-1">
+                  {% for rec in item.recommendations[:3] %}<li>{{ rec }}</li>{% endfor %}
+                </ul>
+                {% if item.investigation_plan %}
+                  <div class="pt-1.5 border-t border-[#E5D7BD] space-y-1">
+                    {% for ph in item.investigation_plan[:2] %}
+                      <div class="text-[11px]"><strong class="text-[#0B162C]">{{ ph.phase }}:</strong> {{ ph.task }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Conflicting Claims & Evidence-Backed Research Recommendations -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-5 museum-card p-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-xl font-bold text-[#0B162C]">Conflicting Historical Claims ({{ report.conflicts|length }})</h2>
+        <span class="badge-human-verified">From Archive Records</span>
+      </div>
+      <div class="space-y-3">
+        {% for c in report.conflicts %}
+          <div class="p-4 rounded-xl bg-[#FDF2D1]/70 border border-[#EBD07F] text-xs">
+            <div class="flex justify-between gap-2 mb-1">
+              <a href="{{ url_for('object_details_page', object_id=c.object_id) }}" class="font-bold text-[#0B162C] hover:underline">{{ c.name }} ({{ c.object_id }})</a>
+              <span class="font-bold text-[#7D5307]">{{ c.evidence_classification }}</span>
+            </div>
+            <p class="text-[#5C3D05] leading-relaxed">{{ c.conflict }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 museum-card p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xl font-bold text-[#0B162C]">Evidence-Backed Research Directions &amp; Retrieved Sources</h2>
+        <span class="badge-ai-proposal">AI Recommendations</span>
+      </div>
+      <div class="space-y-4">
+        {% for d in report.research_directions[:5] %}
+          <div class="p-4 rounded-xl bg-[#FCF9F2] border border-[#E5D7BD] text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-sm text-[#0B162C]">{{ d.object_name }} <span class="font-mono text-[#754E34] text-xs">({{ d.object_id }})</span></div>
+              <span class="px-2 py-0.5 rounded-full bg-[#0B162C] text-[#F2D67B] text-[10px] font-bold">Priority {{ d.priority_score }}/100</span>
+            </div>
+            <div class="text-stone-700"><strong>Focus Gaps:</strong> {{ d.focus_gaps|join(', ') }}</div>
+
+            {% if d.existing_archive_sources %}
+              <div class="p-2.5 rounded-lg bg-[#E4F5EB]/60 border border-[#9ED7B4]">
+                <strong class="text-[#124C28]">Verified Archive Sources Currently Cited:</strong>
+                <ul class="list-disc pl-4 mt-0.5 text-[#124C28]">
+                  {% for src in d.existing_archive_sources %}<li>{{ src }}</li>{% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if d.corroborating_archive_records %}
+              <div class="p-2.5 rounded-lg bg-[#E5EFF9]/70 border border-[#A4C5E8]">
+                <strong class="text-[#103766]">Cross-Retrieved Related Archive Context (RAG Tool):</strong>
+                <ul class="list-disc pl-4 mt-0.5 text-[#103766]">
+                  {% for cr in d.corroborating_archive_records %}
+                    <li>{{ cr.title }} ({{ cr.evidence_level }} · match {{ (cr.similarity_score * 100)|round|int }}%)</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if d.external_scholarly_leads %}
+              <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+                <strong class="text-indigo-950">External Crossref DOI Leads (Unverified — Curator Must Inspect):</strong>
+                <ul class="list-disc pl-4 mt-0.5 text-indigo-900">
+                  {% for lead in d.external_scholarly_leads %}
+                    <li>
+                      <a href="{{ lead.url }}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">{{ lead.title }}</a>
+                      — {{ lead.author }} ({{ lead.year }}, {{ lead.venue }})
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            <div class="text-stone-600"><strong>Recommended Source Pathways:</strong> {{ d.suggested_source_types|join('; ') }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

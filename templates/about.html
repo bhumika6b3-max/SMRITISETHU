@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}About Us &amp; UN SDG 11.4 — SMRITISETU{% endblock %}
+
+{% block content %}
+<section class="heritage-hero py-16">
+  <div class="heritage-hero-bg" style="background-image: url('{{ url_for('static', filename='images/museum_gallery_banner.png') }}'), url('{{ url_for('static', filename='images/museum_hero_hall.png') }}');"></div>
+  <div class="heritage-hero-overlay"></div>
+  <div class="max-w-5xl mx-auto px-4 relative z-10 text-center">
+    <div class="inline-block px-4 py-1.5 rounded-full bg-[#C9A227]/20 border border-[#DFBA4A]/50 text-[#F2D67B] text-xs font-bold mb-4 backdrop-blur-sm">
+      United Nations Sustainable Development Goal 11 · Target 11.4
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold text-[#FFFDF8] mb-4">Safeguarding Cultural &amp; Natural Heritage for All</h1>
+    <p class="font-editorial text-xl text-[#F0E6D2] max-w-3xl mx-auto leading-relaxed">
+      SMRITISETU bridges the physical limits of museum galleries and the fragility of historical artifacts using ethical Artificial Intelligence, 3D preservation, and transparent historical documentation.
+    </p>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-4 py-12 space-y-10">
+  <!-- The Museum Problem & Ethical AI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+    <div class="museum-plaque p-7 sm:p-8">
+      <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#9A7414] mb-2">The Physical Space Challenge</div>
+      <h2 class="text-2xl font-bold text-[#0B162C] mb-3">1,000 Artifacts, Only 100 on Physical Display</h2>
+      <p class="text-sm text-stone-700 leading-relaxed mb-4">
+        Across the world, museums preserve thousands of historical treasures but can physically display only a small fraction due to gallery space, light sensitivity, and conservation fragility. Up to 90% of a museum's heritage often remains unseen in storage vaults.
+      </p>
+      <p class="text-sm text-stone-700 leading-relaxed">
+        SMRITISETU makes the reserve vault universally accessible through browser-based interactive 3D models (GLB/GLTF), mobile QR placards, and multilingual heritage guidance in English, Telugu, and Hindi — requiring zero mobile app downloads.
+      </p>
+    </div>
+
+    <div class="museum-plaque p-7 sm:p-8">
+      <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#9A7414] mb-2">Ethical Historical AI</div>
+      <h2 class="text-2xl font-bold text-[#0B162C] mb-3">Honest Preservation Without Fabrication</h2>
+      <ul class="space-y-2.5 text-sm text-stone-700">
+        <li><strong class="text-[#0B162C]">No AI-Fabricated 3D Artifacts:</strong> When a verified 3D scan is unavailable, SMRITISETU shows original photographs and explicitly states that 3D reconstruction is unavailable.</li>
+        <li><strong class="text-[#0B162C]">Zero Hallucinated History:</strong> Our RAG Heritage Assistant answers strictly from verified MongoDB records, cites sources, and admits when facts are unknown.</li>
+        <li><strong class="text-[#0B162C]">Visible Historical Gaps:</strong> Missing periods between historical eras are highlighted explicitly rather than artificially connected.</li>
+        <li><strong class="text-[#0B162C]">Human Curator Authority:</strong> AI research findings remain draft proposals until verified and published by an authorized curator.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 5-Tier Evidence Classification Standard -->
+  <div class="parchment-panel p-7 sm:p-9">
+    <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#9A7414] mb-1">Module 5 · Source Transparency Standard</div>
+    <h2 class="text-2xl sm:text-3xl font-bold text-[#0B162C] mb-6">Five-Level Historical Evidence Classification</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {% for lvl in evidence_levels %}
+        {% set slug = lvl.key|lower|replace(' ', '-') %}
+        <div class="bg-[#FFFEFB] border border-[#E5D7BD] rounded-xl p-4 flex flex-col shadow-sm">
+          <div class="mb-2.5">
+            <span class="ev-badge ev-{{ slug }}">{{ lvl.label }}</span>
+          </div>
+          <p class="text-xs text-stone-700 leading-relaxed flex-1">{{ lvl.description }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Call to Action Banner -->
+  <div class="rounded-2xl p-8 sm:p-10 bg-gradient-to-r from-[#0B162C] via-[#112240] to-[#1B3158] border-2 border-[#C9A227]/55 text-[#FCF9F2] flex flex-wrap items-center justify-between gap-6 shadow-xl">
+    <div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-[#F2D67B] mb-1.5">Ready to Explore the Digital Heritage Vault?</h2>
+      <p class="text-sm text-slate-300">Currently safeguarding {{ analytics.total_objects }} catalogued objects ({{ analytics.digital_vault }} digitally preserved from reserve vaults).</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="{{ url_for('museum_page') }}" class="btn-gold text-sm">Explore Digital Museum</a>
+      <a href="{{ url_for('research_dashboard_page') }}" class="btn-outline-gold text-sm">View AI Gap Analysis</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

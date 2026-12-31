@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}QR Code Exhibition Studio &amp; Scanner — SMRITISETU{% endblock %}
+
+{% block content %}
+<section class="heritage-hero py-12 no-print">
+  <div class="heritage-hero-bg" style="background-image: url('{{ url_for('static', filename='images/museum_gallery_banner.png') }}'), url('{{ url_for('static', filename='images/museum_hero_hall.png') }}');"></div>
+  <div class="heritage-hero-overlay"></div>
+  <div class="max-w-7xl mx-auto px-4 relative z-10 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="text-xs uppercase tracking-[0.22em] text-[#F2D67B] font-bold mb-1.5">Module 3 · Public HTTPS Mobile Visitor Access</div>
+      <h1 class="text-3xl md:text-4xl font-bold text-[#FFFDF8]" data-i18n="qr_heading">QR Code Exhibition Studio &amp; Live Scanner</h1>
+      <p class="font-editorial text-lg text-[#F0E6D2] mt-1 max-w-2xl">
+        High-resolution public HTTPS QR codes for Android &amp; iOS cameras — accessible worldwide over mobile data and any Wi-Fi network with full interactive 3D support.
+      </p>
+    </div>
+    {% if qr_ctx.public_url_configured %}
+      <button type="button" onclick="window.print()" class="btn-gold text-sm">Print All Exhibition Placards</button>
+    {% endif %}
+  </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+  <!-- Public HTTPS Deployment Status Banner -->
+  <div class="no-print p-5 rounded-2xl border-2 {% if qr_ctx.public_url_configured %}bg-[#E4F5EB] border-[#9ED7B4] text-[#124C28]{% else %}bg-[#FDF2D1] border-[#DFBA4A] text-[#5C3D05]{% endif %} flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-3xl">
+      <div class="flex flex-wrap items-center gap-2 mb-1">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if qr_ctx.public_url_configured %}bg-[#124C28] text-white{% else %}bg-[#9A7414] text-white{% endif %}">
+          {{ qr_ctx.mode_label }}
+        </span>
+        {% if qr_ctx.active_base_url %}
+          <span class="font-mono text-xs font-bold">Public URL: {{ qr_ctx.active_base_url }}</span>
+        {% endif %}
+      </div>
+      <p class="text-xs leading-relaxed">
+        {% if qr_ctx.public_url_configured %}
+          Every QR code below encodes your permanent public HTTPS domain. Students scanning with any Android or iOS camera over mobile data or any Wi-Fi network will open SMRITISETU and its interactive 3D visualizations directly.
+        {% else %}
+          To guarantee QR codes work on mobile data and external Wi-Fi, SMRITISETU strictly blocks <code>localhost</code>, <code>127.0.0.1</code>, and private/local IP addresses. Set your permanent public <code>https://</code> deployment URL below (or in <code>PUBLIC_BASE_URL</code> in <code>.env</code> / Render / Railway) to generate public QR codes immediately.
+        {% endif %}
+      </p>
+    </div>
+    {% if qr_ctx.active_base_url %}
+      <button type="button" data-copy-link="{{ qr_ctx.active_base_url }}/?src=qr" class="btn-espresso !py-2 !px-4 text-xs shrink-0">
+        Copy Public Link
+      </button>
+    {% endif %}
+  </div>
+
+  <!-- Featured Master Website QR Code ("Scan to Explore SMRITISETHU") -->
+  <div class="museum-card qr-placard p-6 sm:p-8 border-2 border-[#C9A227]/60">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+      <div class="md:col-span-5 text-center" id="placard-SITE-PORTAL">
+        <div class="text-[11px] uppercase tracking-[0.22em] font-bold text-[#9A7414]">Official Public Access QR Code</div>
+        <h2 class="text-2xl font-bold text-[#0B162C] mt-1">Scan to Explore SMRITISETHU</h2>
+        {% if site_qr.mobile_scannable and site_qr.image_url %}
+          <div class="my-4 inline-block p-2.5 rounded-2xl bg-[#FCF9F2] border-2 border-[#C9A227]/60 shadow-md cursor-zoom-in" data-lightbox-src="{{ site_qr.image_url }}?v={{ site_qr.generated_at }}" data-lightbox-caption="Scan to Explore SMRITISETHU — {{ site_qr.target_url }}">
+            <img src="{{ site_qr.image_url }}?v={{ site_qr.generated_at }}" alt="Scan to Explore SMRITISETHU Public QR Code" class="w-56 h-56 sm:w-64 sm:h-64 mx-auto rounded-lg" />
+          </div>
+          <div class="text-xs font-semibold text-[#754E34]">Point any mobile camera · Works on Mobile Data &amp; Wi-Fi</div>
+          <div class="text-[11px] font-mono text-stone-600 break-all mt-1 px-2">{{ site_qr.target_url }}</div>
+        {% else %}
+          <div class="my-4 mx-auto w-56 h-56 rounded-2xl border-2 border-dashed border-[#C9A227] bg-[#FCF9F2] flex flex-col items-center justify-center p-5 text-center">
+            <div class="font-heritage font-bold text-sm text-[#0B162C] mb-1.5">Awaiting Public HTTPS URL</div>
+            <p class="text-[11px] text-stone-600 leading-relaxed">Localhost &amp; private IP QR codes are blocked. Configure your permanent <code>https://</code> deployment URL to generate this high-resolution QR code.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="md:col-span-7 space-y-4 no-print">
+        <div>
+          <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414] mb-1">Direct Student &amp; Visitor Entry</div>
+          <h3 class="text-2xl font-bold text-[#0B162C]">One Scan Opens the Complete 3D Digital Museum</h3>
+          <p class="text-sm text-stone-700 mt-1.5 leading-relaxed">
+            Display this master QR poster on presentation slides, exhibition stands, or campus boards. Scanning opens SMRITISETU directly in Safari or Chrome with full interactive 3D artifact models, multilingual guidance, and AI heritage chat — no app installation required.
+          </p>
+        </div>
+
+        {% if site_qr.mobile_scannable %}
+          <div class="flex flex-wrap gap-2.5">
+            <a href="{{ url_for('download_site_qr_code') }}" class="btn-gold text-xs sm:text-sm">Download High-Res QR (PNG)</a>
+            <button type="button" data-copy-link="{{ site_qr.target_url }}" class="btn-espresso text-xs sm:text-sm">Copy Public Link</button>
+            <button type="button" data-print-placard="placard-SITE-PORTAL" class="btn-outline-brown text-xs sm:text-sm">Print Poster</button>
+            <a href="{{ site_qr.target_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline-brown text-xs sm:text-sm">Open Public Site &nearr;</a>
+          </div>
+        {% endif %}
+
+        <!-- Configure Permanent Public HTTPS URL -->
+        <div class="pt-4 border-t border-[#E5D7BD]">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0B162C] mb-2">Permanent Public HTTPS Deployment URL</div>
+          {% if current_user %}
+            <form method="POST" action="{{ url_for('regenerate_qr_codes') }}" class="flex flex-col sm:flex-row gap-2">
+              <input name="base_url" type="url" required class="museum-input text-xs font-mono flex-1" value="{{ base_url }}" placeholder="https://smritisetu.onrender.com (must be public HTTPS)" />
+              <button type="submit" class="btn-espresso text-xs shrink-0">Save HTTPS URL &amp; Generate QRs</button>
+            </form>
+            <p class="text-[11px] text-stone-500 mt-1.5">
+              Or set <code>PUBLIC_BASE_URL=https://your-site.onrender.com</code> in your cloud hosting environment variables — SMRITISETU also auto-detects the public HTTPS URL automatically once deployed.
+            </p>
+          {% else %}
+            <a href="{{ url_for('login_page', next='/qr-codes') }}" class="btn-outline-brown text-xs">Sign in as Admin/Curator to Set Public HTTPS URL</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Browser QR Scanner -->
+  <div class="museum-card p-6 no-print">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+      <div class="md:col-span-6">
+        <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414] mb-1">No Mobile App Required</div>
+        <h2 class="text-xl font-bold text-[#0B162C] mb-1">Scan a Museum QR Placard</h2>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Scan any placard with your phone's built-in Camera app, use the browser scanner here, or open any artifact directly by its Object ID.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button id="btn-start-qr-scan" type="button" class="btn-espresso text-xs">Open Camera QR Scanner</button>
+          <button id="btn-stop-qr-scan" type="button" class="hidden btn-outline-brown text-xs">Stop Camera</button>
+        </div>
+        <video id="qr-camera-video" class="hidden w-full max-h-56 rounded-xl border-2 border-[#C9A227] bg-black mt-3" playsinline></video>
+        <p id="qr-scan-status" class="text-xs text-stone-600 mt-2"></p>
+      </div>
+      <div class="md:col-span-6">
+        <form id="qr-quick-jump-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="qr-quick-id" type="text" class="museum-input font-mono text-xs flex-1" placeholder="Enter Object ID (e.g., SMR-DEMO-005)" required />
+          <button type="submit" class="btn-gold !py-2.5 !px-5 text-xs shrink-0">Open Artifact</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Artifact QR Exhibition Placards Grid -->
+  <div>
+    <div class="mb-4 no-print">
+      <div class="text-xs uppercase tracking-[0.18em] font-bold text-[#9A7414]">Individual Artifact Exhibition Labels</div>
+      <h2 class="text-2xl font-bold text-[#0B162C]">Artifact-Specific Public QR Placards ({{ qr_list|length }})</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for qr in qr_list %}
+        <div class="museum-card museum-card-hover qr-placard p-6 flex flex-col justify-between">
+          <div id="placard-{{ qr.object_id }}" class="text-center">
+            <div class="text-[10px] uppercase tracking-[0.22em] font-bold text-[#9A7414]">SCAN TO EXPLORE SMRITISETHU</div>
+            <h3 class="text-lg font-bold text-[#0B162C] mt-1 line-clamp-2">{{ qr.object_name }}</h3>
+            <div class="mt-1.5 flex items-center justify-center gap-1.5">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#F0E6D2] text-[#0B162C]">{{ qr.object_id }}</span>
+              {% if qr.mobile_scannable %}
+                <span class="px-2 py-0.5 rounded-full bg-[#E4F5EB] text-[#124C28] text-[10px] font-bold">Public HTTPS</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full bg-[#FDF2D1] text-[#7D5307] text-[10px] font-bold">HTTPS URL Needed</span>
+              {% endif %}
+            </div>
+
+            {% if qr.mobile_scannable and qr.image_url %}
+              <div class="my-4 inline-block p-2 rounded-2xl bg-[#FCF9F2] border border-[#D1BE9A] shadow-inner cursor-zoom-in" data-lightbox-src="{{ qr.image_url }}?v={{ qr.generated_at }}" data-lightbox-caption="Scan to Explore SMRITISETHU — {{ qr.object_name }} ({{ qr.object_id }}) — {{ qr.target_url }}">
+                <img src="{{ qr.image_url }}?v={{ qr.generated_at }}" alt="QR Code for {{ qr.object_name }}" class="w-48 h-48 mx-auto rounded-lg" />
+              </div>
+              <div class="text-xs text-[#754E34] font-semibold">{{ qr.period }}</div>
+              <div class="text-[11px] text-stone-600 font-medium mt-0.5">
+                Scan to Explore SMRITISETHU · {% if qr.has_3d %}Interactive 3D &amp; {% endif %}Verified History
+              </div>
+              <div class="text-[10px] font-mono text-stone-500 break-all mt-1.5 px-2">{{ qr.target_url }}</div>
+            {% else %}
+              <div class="my-4 mx-auto w-44 h-44 rounded-2xl border-2 border-dashed border-[#D1BE9A] bg-[#FCF9F2] flex items-center justify-center p-4 text-[11px] text-stone-500">
+                Set your permanent public <code>https://</code> URL above to generate this artifact's scannable QR code.
+              </div>
+              <div class="text-xs text-[#754E34] font-semibold">{{ qr.period }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-[#E5D7BD] flex flex-wrap items-center justify-between gap-2 no-print">
+            <span class="text-[11px] text-stone-500">Scans: <strong class="text-[#0B162C]">{{ qr.scan_count or 0 }}</strong></span>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="{{ url_for('object_details_page', object_id=qr.object_id, src='qr') }}" class="px-2.5 py-1 rounded-lg bg-[#F0E6D2] hover:bg-[#E5D7BD] text-xs font-semibold text-[#0B162C]">Preview</a>
+              {% if qr.mobile_scannable %}
+                <button type="button" data-copy-link="{{ qr.target_url }}" class="px-2.5 py-1 rounded-lg bg-[#E5EFF9] hover:bg-[#CFE2F5] text-[#103766] text-xs font-semibold">Copy Link</button>
+                <a href="{{ url_for('download_qr_code', object_id=qr.object_id) }}" class="px-2.5 py-1 rounded-lg bg-[#0B162C] text-[#F2D67B] hover:bg-[#1B3158] text-xs font-semibold">Download</a>
+                <button type="button" data-print-placard="placard-{{ qr.object_id }}" class="px-2.5 py-1 rounded-lg bg-[#DFBA4A]/30 hover:bg-[#DFBA4A]/50 text-[#0B162C] text-xs font-semibold">Print</button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/qr_studio.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,672 @@
+/* ============================================================================
+   SMRITISETU — Modern Royal Indian Digital Museum Design System
+   Palette: Deep Royal Navy · Antique Gold · Warm Ivory · Sandstone · Bronze · Subtle Terracotta
+   ============================================================================ */
+
+:root {
+  --navy-950: #070f1f;
+  --navy-900: #0b162c;
+  --navy-800: #112240;
+  --navy-700: #1b3158;
+  --navy-600: #254070;
+
+  --gold-600: #9a7414;
+  --gold-500: #c9a227;
+  --gold-400: #dfba4a;
+  --gold-300: #f2d67b;
+  --gold-200: #f8e8b0;
+
+  --ivory-50: #fffefb;
+  --ivory-100: #fcf9f2;
+  --ivory-200: #f6f0e2;
+
+  --sandstone-100: #f0e6d2;
+  --sandstone-200: #e5d7bd;
+  --sandstone-300: #d1be9a;
+  --sandstone-400: #b89f74;
+
+  --bronze-700: #5c3d28;
+  --bronze-600: #754e34;
+  --bronze-500: #8f6242;
+
+  --terracotta-700: #8c371d;
+  --terracotta-600: #b04a2a;
+  --terracotta-100: #faece6;
+
+  --ink-900: #10192b;
+  --ink-700: #343d4e;
+  --ink-500: #5c6473;
+
+  --shadow-museum: 0 12px 34px rgba(11, 22, 44, 0.08);
+  --shadow-museum-lg: 0 22px 52px rgba(11, 22, 44, 0.16);
+  --shadow-gold: 0 10px 28px rgba(201, 162, 39, 0.28);
+  --radius-card: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+html.a11y-large-text {
+  font-size: 18.5px;
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  background-color: var(--ivory-100);
+  color: var(--ink-900);
+  line-height: 1.65;
+  background-image:
+    radial-gradient(circle at 8% 4%, rgba(201, 162, 39, 0.08), transparent 34%),
+    radial-gradient(circle at 92% 14%, rgba(17, 34, 64, 0.05), transparent 36%),
+    radial-gradient(circle at 50% 95%, rgba(176, 74, 42, 0.04), transparent 40%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-heritage {
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+/* High-contrast accessibility mode */
+body.a11y-high-contrast {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+body.a11y-high-contrast .museum-card,
+body.a11y-high-contrast .parchment-panel,
+body.a11y-high-contrast .exhibition-card {
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+body.a11y-high-contrast .text-stone-600,
+body.a11y-high-contrast .text-stone-500 {
+  color: #111111 !important;
+}
+
+/* Keyboard accessibility focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -64px;
+  left: 16px;
+  background: var(--navy-900);
+  color: var(--ivory-50);
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-500);
+  z-index: 9999;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Top Utility / Accessibility Bar */
+.utility-bar {
+  background: var(--navy-950);
+  color: var(--sandstone-200);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.28);
+  font-size: 0.78rem;
+}
+
+/* Main Navigation — Royal Navy Glass with Antique Gold Trim */
+.museum-nav {
+  background: rgba(11, 22, 44, 0.96);
+  border-bottom: 1.5px solid rgba(201, 162, 39, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 8px 28px rgba(7, 15, 31, 0.24);
+}
+
+.nav-link-museum {
+  color: #e6dfd1;
+  padding: 0.48rem 0.78rem;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+  position: relative;
+}
+.nav-link-museum:hover {
+  color: var(--gold-300);
+  background: rgba(201, 162, 39, 0.12);
+}
+.nav-link-museum.active {
+  color: var(--gold-300);
+  background: rgba(201, 162, 39, 0.16);
+  box-shadow: inset 0 -2px 0 var(--gold-400);
+}
+
+/* Architectural Indian Ornament Divider */
+.heritage-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  color: var(--gold-500);
+}
+.heritage-divider::before,
+.heritage-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  max-width: 140px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.65), transparent);
+}
+
+/* Immersive Full-Width Museum Hero & Exhibition Banners */
+.heritage-hero {
+  position: relative;
+  background-color: var(--navy-900);
+  color: var(--ivory-50);
+  overflow: hidden;
+  border-bottom: 3px solid var(--gold-500);
+}
+.heritage-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.03);
+  filter: saturate(0.95) brightness(0.54);
+  transition: transform 8s ease-out;
+}
+.heritage-hero:hover .heritage-hero-bg {
+  transform: scale(1.06);
+}
+.heritage-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(110deg, rgba(7, 15, 31, 0.90) 0%, rgba(11, 22, 44, 0.76) 52%, rgba(17, 34, 64, 0.68) 100%),
+    radial-gradient(circle at 78% 25%, rgba(201, 162, 39, 0.18), transparent 46%);
+}
+/* Fallback subtle sandstone lattice when no bg image is placed */
+.heritage-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(242, 214, 123, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* Glass Museum Panel (for dark hero cards) */
+.museum-glass-dark {
+  background: rgba(11, 22, 44, 0.78);
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 20px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.38);
+}
+
+/* Museum Buttons */
+.btn-gold {
+  background: linear-gradient(135deg, #e2c055 0%, #c9a227 55%, #a88217 100%);
+  color: #091326;
+  font-weight: 700;
+  border: 1px solid #f2d67b;
+  border-radius: 11px;
+  padding: 0.7rem 1.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-gold);
+  filter: brightness(1.05);
+}
+
+.btn-espresso,
+.btn-royal {
+  background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+  color: var(--ivory-50);
+  font-weight: 600;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 11px;
+  padding: 0.65rem 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: all 0.22s ease;
+  cursor: pointer;
+}
+.btn-espresso:hover,
+.btn-royal:hover {
+  background: linear-gradient(135deg, var(--navy-700), var(--navy-800));
+  border-color: var(--gold-400);
+  color: var(--gold-200);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(11, 22, 44, 0.22);
+}
+
+.btn-outline-gold {
+  background: rgba(252, 249, 242, 0.07);
+  color: var(--gold-300);
+  font-weight: 600;
+  border: 1.5px solid rgba(223, 186, 74, 0.65);
+  border-radius: 11px;
+  padding: 0.65rem 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: all 0.22s ease;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.btn-outline-gold:hover {
+  background: rgba(201, 162, 39, 0.2);
+  color: #ffffff;
+  border-color: var(--gold-300);
+  transform: translateY(-1px);
+}
+
+.btn-outline-brown {
+  background: var(--ivory-50);
+  color: var(--navy-900);
+  font-weight: 600;
+  border: 1.5px solid var(--sandstone-300);
+  border-radius: 10px;
+  padding: 0.56rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-outline-brown:hover {
+  border-color: var(--gold-500);
+  background: var(--sandstone-100);
+  color: var(--navy-950);
+}
+
+/* Museum Exhibition Cards & Archival Surfaces */
+.museum-card {
+  background: var(--ivory-50);
+  border: 1px solid var(--sandstone-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-museum);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+.museum-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-museum-lg);
+  border-color: var(--gold-500);
+}
+
+/* Museum-style Brass Plaque / Object Label */
+.museum-plaque {
+  background: linear-gradient(180deg, #fffefb 0%, #f5ecdc 100%);
+  border: 1px solid var(--sandstone-300);
+  border-left: 4px solid var(--gold-500);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(11, 22, 44, 0.06);
+}
+
+.parchment-panel {
+  background: linear-gradient(165deg, #fffefb 0%, #f4ead6 100%);
+  border: 1px solid var(--sandstone-300);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-museum);
+}
+
+/* Exhibition Artifact Frame */
+.artifact-stage-img {
+  position: relative;
+  background: radial-gradient(circle at 50% 35%, #1c3159 0%, #0b162c 76%);
+  overflow: hidden;
+}
+.artifact-stage-img img {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.museum-card-hover:hover .artifact-stage-img img {
+  transform: scale(1.06);
+}
+.artifact-stage-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 15, 31, 0.28) 0%, transparent 40%, rgba(7, 15, 31, 0.62) 100%);
+  pointer-events: none;
+}
+
+/* Evidence Classification Badges (Module 5) */
+.ev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.24rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  border: 1px solid transparent;
+}
+.ev-verified {
+  background: #e4f5eb;
+  color: #124c28;
+  border-color: #9ed7b4;
+}
+.ev-strongly-supported {
+  background: #e5eff9;
+  color: #103766;
+  border-color: #a4c5e8;
+}
+.ev-probable {
+  background: #fdf2d1;
+  color: #7d5307;
+  border-color: #ebd07f;
+}
+.ev-uncertain {
+  background: #faece6;
+  color: #8c371d;
+  border-color: #e6a892;
+}
+.ev-unknown {
+  background: #eef1f6;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+/* Exhibition Status Pills */
+.status-physical {
+  background: var(--navy-900);
+  color: var(--gold-300);
+  border: 1px solid rgba(201, 162, 39, 0.55);
+}
+.status-digital {
+  background: rgba(252, 249, 242, 0.94);
+  color: var(--navy-900);
+  border: 1px solid var(--sandstone-300);
+}
+.status-conservation {
+  background: #faece6;
+  color: #8c371d;
+  border: 1px solid #e4a38d;
+}
+
+/* AI vs Verified Distinction Badges */
+.badge-ai-proposal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #eef2ff;
+  color: #1e3a8a;
+  border: 1px solid #a5b4fc;
+}
+.badge-human-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #e4f5eb;
+  color: #124c28;
+  border: 1px solid #9ed7b4;
+}
+
+/* 3D Viewer Immersive Stage */
+.viewer-3d-shell {
+  position: relative;
+  width: 100%;
+  height: 490px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 38%, #223b6b 0%, #10203e 56%, #070f1f 100%);
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.55), 0 18px 42px rgba(7, 15, 31, 0.24);
+}
+@media (max-width: 640px) {
+  .viewer-3d-shell {
+    height: 350px;
+  }
+}
+
+model-viewer {
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+}
+
+.hotspot-dot {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fffefb;
+  background: var(--gold-500);
+  box-shadow: 0 0 0 5px rgba(201, 162, 39, 0.32);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+.hotspot-dot:hover {
+  transform: scale(1.15);
+}
+.hotspot-annotation {
+  background: rgba(11, 22, 44, 0.96);
+  color: #fcf9f2;
+  border: 1px solid var(--gold-400);
+  border-radius: 12px;
+  padding: 9px 13px;
+  width: 220px;
+  position: absolute;
+  left: 30px;
+  top: -8px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.2s ease;
+}
+.hotspot-dot:hover .hotspot-annotation,
+.hotspot-dot:focus .hotspot-annotation,
+.hotspot-dot.open .hotspot-annotation {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Historical Timeline & Visible Gap Styling (Module 8) */
+.timeline-spine {
+  position: relative;
+  padding-left: 2.6rem;
+}
+.timeline-spine::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--gold-500), var(--navy-700), var(--terracotta-600), var(--gold-500));
+  border-radius: 4px;
+}
+
+.timeline-node {
+  position: relative;
+  margin-bottom: 1.9rem;
+}
+.timeline-node::before {
+  content: "";
+  position: absolute;
+  left: -2.08rem;
+  top: 1.45rem;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 3px solid var(--ivory-50);
+  background: var(--navy-800);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.45);
+}
+.timeline-node.node-uncertain::before {
+  background: var(--bronze-600);
+  box-shadow: 0 0 0 3px rgba(143, 98, 66, 0.35);
+}
+.timeline-node.node-gap::before {
+  background: var(--terracotta-100);
+  border: 3px dashed var(--terracotta-600);
+  box-shadow: 0 0 0 4px rgba(176, 74, 42, 0.2);
+}
+
+.gap-card {
+  background: repeating-linear-gradient(
+    -45deg,
+    #fff7f4,
+    #fff7f4 12px,
+    #faece6 12px,
+    #faece6 24px
+  );
+  border: 2px dashed var(--terracotta-600);
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(176, 74, 42, 0.08);
+}
+
+/* Chatbot Museum Guide Bubbles */
+.chat-scroll {
+  max-height: 540px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+.chat-msg-user {
+  background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+  color: var(--ivory-50);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 16px 16px 4px 16px;
+}
+.chat-msg-ai {
+  background: var(--ivory-50);
+  border: 1px solid var(--sandstone-300);
+  color: var(--ink-900);
+  border-radius: 16px 16px 16px 4px;
+}
+
+/* Agent Activity Log Terminal-style Museum Panel */
+.agent-log-panel {
+  background: var(--navy-950);
+  color: #e6dfd1;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 16px;
+}
+
+/* Scroll Reveal & Entry Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Form Controls */
+.museum-input {
+  width: 100%;
+  background: var(--ivory-50);
+  border: 1.5px solid var(--sandstone-300);
+  border-radius: 10px;
+  padding: 0.62rem 0.88rem;
+  color: var(--ink-900);
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.museum-input:focus {
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+  outline: none;
+}
+
+/* Mobile Responsive Table Polish */
+@media (max-width: 768px) {
+  .timeline-spine {
+    padding-left: 1.85rem;
+  }
+  .timeline-spine::before {
+    left: 10px;
+  }
+  .timeline-node::before {
+    left: -1.62rem;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Print Styles for QR Exhibition Placards & Research Reports */
+@media print {
+  .no-print,
+  header,
+  footer,
+  .utility-bar {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .qr-placard {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 2px solid #0b162c !important;
+    box-shadow: none !important;
+  }
+}
